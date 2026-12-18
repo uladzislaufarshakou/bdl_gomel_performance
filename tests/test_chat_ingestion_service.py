@@ -1,22 +1,18 @@
 """Tests for :mod:`bdl_gomel_performance.application.services.chat_ingestion_service`."""
 
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from bdl_gomel_performance.application.ports.twitch_client_port import (
-    TwitchClientPort,
-)
+from bdl_gomel_performance.application.ports import IClient
 from bdl_gomel_performance.application.services.chat_ingestion_service import (
     ChatIngestionService,
 )
 from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
 from bdl_gomel_performance.domain.repositories.chat_message_repository import (
     ChatMessageRepository,
-)
-from bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper import (
-    TwitchMessageMapper,
 )
 
 
@@ -32,7 +28,7 @@ def message() -> ChatMessage:
 
 @pytest.fixture
 def client() -> MagicMock:
-    return MagicMock(spec=TwitchClientPort)
+    return MagicMock(spec=IClient, channel="streamer1")
 
 
 @pytest.fixture
@@ -41,72 +37,41 @@ def repository() -> MagicMock:
 
 
 @pytest.fixture
-def mapper() -> MagicMock:
-    return MagicMock(spec=TwitchMessageMapper)
-
-
-@pytest.fixture
 def publish() -> AsyncMock:
     return AsyncMock()
 
 
 @pytest.mark.asyncio
-async def test_handle_message_maps_persists_and_publishes(
+async def test_ingestion_persists_and_publishes_client_messages(
     client: MagicMock,
     repository: MagicMock,
-    mapper: MagicMock,
     publish: AsyncMock,
     message: ChatMessage,
 ) -> None:
-    """A PRIVMSG line is mapped, saved, and published to Redis."""
-    client.channel = "streamer1"
-    mapper.map.return_value = message
+    """The service saves and publishes domain messages from the chat client."""
 
-    service = ChatIngestionService(client, repository, mapper, publish=publish)
-    await service._handle_message(":user!u@u.tmi.twitch.tv PRIVMSG #streamer1 :hello")
+    async def receive_message(
+        on_message: Callable[[ChatMessage], Awaitable[None]],
+    ) -> None:
+        await on_message(message)
 
-    mapper.map.assert_called_once_with(
-        ":user!u@u.tmi.twitch.tv PRIVMSG #streamer1 :hello", "streamer1"
-    )
+    client.run_forever.side_effect = receive_message
+    service = ChatIngestionService(client, repository, publish=publish)
+    await service.start()
+
     repository.add.assert_awaited_once_with(message)
-    publish.assert_awaited_once()
-
-    channel, msg = publish.await_args.args
-    assert channel == "chat:streamer1"
-    assert msg is message
-
-
-@pytest.mark.asyncio
-async def test_handle_message_ignores_non_privmsg(
-    client: MagicMock,
-    repository: MagicMock,
-    mapper: MagicMock,
-    publish: AsyncMock,
-) -> None:
-    """Non-PRIVMSG lines are neither persisted nor published."""
-    client.channel = "streamer1"
-    mapper.map.return_value = None
-
-    service = ChatIngestionService(client, repository, mapper, publish=publish)
-    await service._handle_message("PING :tmi.twitch.tv")
-
-    repository.add.assert_not_awaited()
-    publish.assert_not_awaited()
+    publish.assert_awaited_once_with("chat:streamer1", message)
 
 
 @pytest.mark.asyncio
 async def test_handle_message_without_publish(
     client: MagicMock,
     repository: MagicMock,
-    mapper: MagicMock,
     message: ChatMessage,
 ) -> None:
-    """Without a publish callback the message is still mapped and saved."""
-    client.channel = "streamer1"
-    mapper.map.return_value = message
-
-    service = ChatIngestionService(client, repository, mapper, publish=None)
-    await service._handle_message(":user!u@u.tmi.twitch.tv PRIVMSG #streamer1 :hello")
+    """The service saves the message when publishing is disabled."""
+    service = ChatIngestionService(client, repository)
+    await service._handle_message(message)
 
     repository.add.assert_awaited_once_with(message)
 
@@ -115,11 +80,9 @@ async def test_handle_message_without_publish(
 async def test_start_and_stop(
     client: MagicMock,
     repository: MagicMock,
-    mapper: MagicMock,
 ) -> None:
-    """start runs the client loop; stop disconnects the client."""
-    service = ChatIngestionService(client, repository, mapper)
-    client.run_forever = AsyncMock()  # type: ignore[method-assign]
+    """Starting runs the client loop and stopping disconnects the client."""
+    service = ChatIngestionService(client, repository)
 
     await service.start()
     client.run_forever.assert_awaited_once_with(service._handle_message)

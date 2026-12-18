@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
 from bdl_gomel_performance.infrastructure.twitch.twitch_auth import TwitchAuth
 from bdl_gomel_performance.infrastructure.twitch.twitch_client import TwitchClient
 
@@ -83,10 +84,11 @@ async def test_send_raw_raises_when_not_connected(client: TwitchClient) -> None:
 
 @pytest.mark.asyncio
 async def test_read_loop_dispatches_and_answers_ping(client: TwitchClient) -> None:
-    """_read_loop forwards PRIVMSG lines and replies to PING with PONG."""
+    """The client emits chat messages, skips notices, and answers pings."""
     reader = FakeReader(
         [
             b"PING :tmi.twitch.tv\r\n",
+            b":tmi.twitch.tv NOTICE #streamer1 :a notice\r\n",
             b":user!user@user.tmi.twitch.tv PRIVMSG #streamer1 :hi there\r\n",
             b"",  # connection closed
         ]
@@ -96,15 +98,19 @@ async def test_read_loop_dispatches_and_answers_ping(client: TwitchClient) -> No
     client._writer = writer
     client._running = True
 
-    received: list[str] = []
+    received: list[ChatMessage] = []
 
-    async def on_message(line: str) -> None:
-        received.append(line)
+    async def on_message(message: ChatMessage) -> None:
+        received.append(message)
 
     await client._read_loop(on_message)
 
     assert "PONG :tmi.twitch.tv" in [line.strip() for line in writer.written]
-    assert received == [":user!user@user.tmi.twitch.tv PRIVMSG #streamer1 :hi there"]
+    assert len(received) == 1
+    message = received[0]
+    assert message.streamer == "streamer1"
+    assert message.author == "user"
+    assert message.content == "hi there"
 
 
 @pytest.mark.asyncio
@@ -144,7 +150,7 @@ async def test_run_forever_reconnects(client: TwitchClient) -> None:
     client._read_loop = read_once  # type: ignore[method-assign]
     client._reconnect_delay = 0
 
-    task = asyncio.create_task(client.run_forever(lambda line: asyncio.sleep(0)))
+    task = asyncio.create_task(client.run_forever(lambda message: asyncio.sleep(0)))
     await task
 
     assert connect_calls["n"] == 2

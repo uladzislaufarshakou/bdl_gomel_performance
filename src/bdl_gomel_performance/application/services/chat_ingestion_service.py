@@ -1,9 +1,7 @@
 """Chat ingestion application service.
 
-Orchestrates real-time Twitch chat ingestion: maps raw IRC lines to
-:class:`ChatMessage` domain entities, persists them via the chat message
-repository, and publishes them to Redis for distribution to the API/web
-layer.
+Receives chat messages from the configured client, persists them via the chat
+message repository, and publishes them to Redis for the API and web layers.
 """
 
 from collections.abc import Awaitable, Callable
@@ -12,59 +10,44 @@ from typing import Any
 
 import structlog
 
-from bdl_gomel_performance.application.ports.twitch_client_port import (
-    TwitchClientPort,
-)
+from bdl_gomel_performance.application.ports import IClient
 from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
 from bdl_gomel_performance.domain.repositories.chat_message_repository import (
     ChatMessageRepository,
-)
-from bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper import (
-    TwitchMessageMapper,
 )
 
 logger = structlog.get_logger(__name__)
 
 
 class ChatIngestionService:
-    """Orchestrates Twitch chat ingestion, persistence, and distribution.
-
-    Connects a :class:`TwitchClient` to a channel, maps each received IRC
-    line to a :class:`ChatMessage`, persists it through the
-    :class:`ChatMessageRepository`, and optionally publishes it to a Redis
-    channel for live delivery to clients.
+    """Orchestrates chat ingestion, persistence, and distribution.
 
     Attributes:
-        client: Twitch IRC client used to receive raw chat lines.
+        client: Chat client for the configured channel.
         repository: Persistence adapter for chat messages.
-        mapper: Maps raw IRC lines to :class:`ChatMessage` entities.
         publish: Optional async callback ``publish(channel, message)`` used
             to broadcast messages to Redis pub/sub.
     """
 
     def __init__(
         self,
-        client: TwitchClientPort,
+        client: IClient,
         repository: ChatMessageRepository,
-        mapper: TwitchMessageMapper,
         publish: Callable[[str, ChatMessage], Awaitable[None]] | None = None,
     ) -> None:
         self._client = client
         self._repository = repository
-        self._mapper = mapper
         self._publish = publish
 
     @property
-    def client(self) -> TwitchClientPort:
-        """Return the Twitch client port used by this service."""
+    def client(self) -> IClient:
+        """Return the chat client used by this service."""
         return self._client
 
     async def start(self) -> None:
-        """Begin ingesting chat from the configured Twitch channel.
+        """Begin ingesting chat from the configured channel.
 
-        Runs the client's reconnection loop, dispatching each received line
-        to :meth:`_handle_message`. This method blocks until the client is
-        disconnected.
+        This method runs until the client disconnects.
         """
         logger.info(
             "ingestion_starting",
@@ -74,19 +57,15 @@ class ChatIngestionService:
         logger.info("ingestion_stopped", streamer=self._client.channel)
 
     async def stop(self) -> None:
-        """Stop ingestion and close the Twitch IRC connection."""
+        """Stop ingestion and disconnect the chat client."""
         await self._client.disconnect()
 
-    async def _handle_message(self, raw_line: str) -> None:
-        """Map, persist, and publish a single raw IRC line.
+    async def _handle_message(self, message: ChatMessage) -> None:
+        """Persist a chat message and publish it if configured.
 
         Args:
-            raw_line: Raw IRC line received from Twitch.
+            message: Domain message received from the chat client.
         """
-        message = self._mapper.map(raw_line, self._client.channel)
-        if message is None:
-            return
-
         await self._repository.add(message)
         logger.debug(
             "message_persisted",

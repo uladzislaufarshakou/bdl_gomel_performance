@@ -5,10 +5,12 @@ from collections.abc import Awaitable, Callable
 
 import structlog
 
-from bdl_gomel_performance.application.ports.twitch_client_port import (
-    TwitchClientPort,
-)
+from bdl_gomel_performance.application.ports import IClient
+from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
 from bdl_gomel_performance.infrastructure.twitch.twitch_auth import TwitchAuth
+from bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper import (
+    TwitchMessageMapper,
+)
 
 logger = structlog.get_logger(__name__)
 
@@ -16,7 +18,7 @@ _PING = "PING"
 _PONG = "PONG :tmi.twitch.tv"
 
 
-class TwitchClient(TwitchClientPort):
+class TwitchClient(IClient):
     """Async Twitch IRC client with channel configuration and reconnection.
 
     Connects to Twitch IRC (``irc.twitch.tv``), authenticates with a bot
@@ -48,6 +50,7 @@ class TwitchClient(TwitchClientPort):
         self._port = port
         self._reconnect_delay = reconnect_delay
         self._max_reconnect_delay = max_reconnect_delay
+        self._mapper = TwitchMessageMapper()
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
         self._running = False
@@ -104,14 +107,13 @@ class TwitchClient(TwitchClientPort):
             raise RuntimeError(msg)
         self._writer.write((message + "\r\n").encode("utf-8"))
 
-    async def _read_loop(self, on_message: Callable[[str], Awaitable[None]]) -> None:
-        """Read lines from the IRC socket and dispatch them to the callback.
-
-        PING/PONG handling is performed internally; all other lines are
-        forwarded to ``on_message``.
+    async def _read_loop(
+        self, on_message: Callable[[ChatMessage], Awaitable[None]]
+    ) -> None:
+        """Read IRC lines, answer pings, and dispatch chat messages.
 
         Args:
-            on_message: Async callback invoked with each received IRC line.
+            on_message: Async callback invoked with each chat message.
         """
         assert self._reader is not None
         while self._running:
@@ -126,9 +128,13 @@ class TwitchClient(TwitchClientPort):
                 self._send_raw(_PONG)
                 logger.debug("replied_to_ping", channel=self._channel)
                 continue
-            await on_message(decoded)
+            message = self._mapper.map(decoded, self._channel)
+            if message is not None:
+                await on_message(message)
 
-    async def run_forever(self, on_message: Callable[[str], Awaitable[None]]) -> None:
+    async def run_forever(
+        self, on_message: Callable[[ChatMessage], Awaitable[None]]
+    ) -> None:
         """Run the client indefinitely with exponential backoff reconnection.
 
         Connects, reads messages, and automatically reconnects with
@@ -136,7 +142,7 @@ class TwitchClient(TwitchClientPort):
         called.
 
         Args:
-            on_message: Async callback invoked with each received IRC line.
+            on_message: Async callback invoked with each chat message.
         """
         self._running = True
         delay = self._reconnect_delay

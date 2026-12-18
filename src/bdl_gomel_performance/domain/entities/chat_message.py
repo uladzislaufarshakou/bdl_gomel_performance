@@ -9,14 +9,14 @@ from bdl_gomel_performance.domain.value_objects.topic import Topic
 
 @dataclass(slots=True)
 class ChatMessage:
-    """Domain entity representing a single Twitch chat message.
+    """Domain entity representing a single chat message.
 
     Attributes:
         message_id: Unique identifier of the message.
-        streamer: Twitch channel name the message was sent to.
-        author: Twitch username of the message author.
-        content: Raw message text as received from Twitch IRC.
-        sent_at: Moment the message was sent on Twitch (UTC).
+        streamer: Identifier of the channel the message was sent to.
+        author: Username of the message author.
+        content: Original message text.
+        sent_at: Moment the message was sent on the source platform (UTC).
         received_at: Moment the message was received by the system (UTC).
         masked_content: Profanity-masked version of :attr:`content`, or
             ``None`` if masking has not been applied yet.
@@ -60,10 +60,10 @@ class ChatMessage:
         """Factory method creating a new chat message.
 
         Args:
-            streamer: Twitch channel name the message was sent to.
-            author: Twitch username of the message author.
-            content: Raw message text as received from Twitch IRC.
-            sent_at: Moment the message was sent on Twitch (UTC).
+            streamer: Identifier of the channel the message was sent to.
+            author: Username of the message author.
+            content: Original message text.
+            sent_at: Moment the message was sent on the source platform (UTC).
                 Defaults to the current time.
             received_at: Moment the message was received (UTC).
                 Defaults to the current time.

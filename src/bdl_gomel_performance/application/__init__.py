@@ -6,8 +6,6 @@ abstractions the application layer depends on; infrastructure adapters
 implement them.
 """
 
-from bdl_gomel_performance.application.ports.twitch_client_port import (
-    TwitchClientPort,
-)
+from bdl_gomel_performance.application.ports import IClient
 
-__all__: list = ["TwitchClientPort"]
+__all__: list = ["IClient"]
