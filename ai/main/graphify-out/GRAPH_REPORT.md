@@ -1,25 +1,25 @@
 # Graph Report - bdl_gomel_performance  (2026-12-18)
 
 ## Corpus Check
-- 14 files · ~3,634 words
+- 14 files · ~3,684 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .lock 1)
 
 ## Summary
-- 74 nodes · 60 edges · 14 communities (8 shown, 6 thin omitted)
+- 75 nodes · 61 edges · 14 communities (8 shown, 6 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2c505c76`
+- Built from commit: `1005b2d9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Implementation Plan — bdl-gomel-performance
 - Rules for AI agents — bdl-gomel-performance
+- Skill: caveman — Claude Code token-saving skill
 - Project — bdl-gomel-performance
-- Skill: caveman debugging
 - Skill: rtk (Rust Token Killer)
 - Skill: step-develop
 - Usage Case 1 — Twitch Chat Analyzer
@@ -30,8 +30,8 @@
 ## God Nodes (most connected - your core abstractions)
 1. `Implementation Plan — bdl-gomel-performance` - 11 edges
 2. `Rules for AI agents — bdl-gomel-performance` - 8 edges
-3. `Project — bdl-gomel-performance` - 7 edges
-4. `Skill: caveman debugging` - 7 edges
+3. `Skill: caveman — Claude Code token-saving skill` - 8 edges
+4. `Project — bdl-gomel-performance` - 7 edges
 5. `Skill: rtk (Rust Token Killer)` - 7 edges
 6. `Skill: step-develop` - 6 edges
 7. `AI Agent Documentation — bdl-gomel-performance` - 4 edges
@@ -55,13 +55,13 @@ Nodes (11): Implementation Plan — bdl-gomel-performance, Phase 0 — Project f
 Cohesion: 0.22
 Nodes (8): After each feature branch, Commit messages, General code rules, Git flow, Git hooks, Language & toolchain, Rules for AI agents — bdl-gomel-performance, Testing
 
-### Community 2 - "Project — bdl-gomel-performance"
+### Community 2 - "Skill: caveman — Claude Code token-saving skill"
+Cohesion: 0.22
+Nodes (8): Install, Real numbers (from the author's benchmarks), Skill: caveman — Claude Code token-saving skill, Source, Variants (same author), What it is, When NOT to use, When to use
+
+### Community 3 - "Project — bdl-gomel-performance"
 Cohesion: 0.25
 Nodes (7): Architecture (Clean Architecture + OOP), Documentation, Git flow, Project — bdl-gomel-performance, Purpose, Tech stack, What the Twitch analyzer does
-
-### Community 3 - "Skill: caveman debugging"
-Cohesion: 0.25
-Nodes (7): How to use (manual — the "caveman" way), How to use (production-grade — structlog), How to use (semi-automated — Wilma, DataDog), Related, Skill: caveman debugging, What it is, When to use
 
 ### Community 4 - "Skill: rtk (Rust Token Killer)"
 Cohesion: 0.25
@@ -81,7 +81,7 @@ Nodes (4): Active phase, AI Agent Documentation — bdl-gomel-performance, How t
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `bdl-gomel-performance`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 65 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 66 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
