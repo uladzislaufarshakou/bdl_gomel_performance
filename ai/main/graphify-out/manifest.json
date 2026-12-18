@@ -1,14 +1,62 @@
 {
   "pyproject.toml": {
-    "mtime": 1797592928.300943,
-    "seen": 1797598126.92323,
-    "ast_hash": "3240853abb0da80f825e8999cb0fdb56",
-    "semantic_hash": "3240853abb0da80f825e8999cb0fdb56"
+    "mtime": 1797598533.0419834,
+    "seen": 1797598554.420371,
+    "ast_hash": "26739db705a9a68ac61bd3ce15c1db8f",
+    "semantic_hash": ""
   },
   "src/bdl_gomel_performance/__init__.py": {
     "mtime": 1797592928.3012745,
-    "seen": 1797598126.923233,
+    "seen": 1797598554.420374,
     "ast_hash": "cea404ffd8c517acd14b200afecc55e6",
-    "semantic_hash": "cea404ffd8c517acd14b200afecc55e6"
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1797596130.3814616,
+    "seen": 1797598554.420375,
+    "ast_hash": "502c3ff32fe90de6ee029f77a4561520",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797592928.3006012,
+    "seen": 1797598554.420376,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "ai/main/PROJECT.md": {
+    "mtime": 1797598142.5017707,
+    "seen": 1797598554.420377,
+    "ast_hash": "9f4164c3950c5610cbe8c5c06ea37c1f",
+    "semantic_hash": ""
+  },
+  "ai/main/RULES.md": {
+    "mtime": 1797596126.2786322,
+    "seen": 1797598554.420377,
+    "ast_hash": "1f04ffe3d21fdffb33d4a9a577e9ca95",
+    "semantic_hash": ""
+  },
+  "ai/skills/README.md": {
+    "mtime": 1797596126.2786603,
+    "seen": 1797598554.4203782,
+    "ast_hash": "625f3f00ebbc52a999626614f664a843",
+    "semantic_hash": ""
+  },
+  "ai/skills/step-develop.md": {
+    "mtime": 1797596126.2765493,
+    "seen": 1797598554.4203782,
+    "ast_hash": "db4ddcf75244fd4b8344ca27372804a7",
+    "semantic_hash": ""
+  },
+  "docs/PLAN.md": {
+    "mtime": 1797596103.0218906,
+    "seen": 1797598554.420379,
+    "ast_hash": "65f296641bc8245a8ae0da9ec74aa1a3",
+    "semantic_hash": ""
+  },
+  "docs/REQUIREMENTS.md": {
+    "mtime": 1797596109.0674582,
+    "seen": 1797598554.420379,
+    "ast_hash": "4d5d0cffddc2993ebad6da437c0c6e30",
+    "semantic_hash": ""
   }
 }

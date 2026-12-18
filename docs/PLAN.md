@@ -12,6 +12,7 @@ Deliverables:
 - Dockerfiles for `api`, `worker`, `web` (Python 3.14).
 - Logging setup: `structlog` JSON logging to stdout for all services.
 - `/ai/main/PROJECT.md`, `/ai/main/RULES.md`, `/ai/skills/README.md`, root `AGENTS.md`.
+- Git hooks in `.githooks/`: `pre-commit` (Ruff lint + format), `pre-push` (graphify update). Activate with `git config core.hooksPath .githooks`.
 
 Definition of done: `uv sync`, `ruff check`, `ruff format --check`, and `docker compose config` all succeed.
 

@@ -1,0 +1,12 @@
+#!/bin/sh
+# pre-commit hook: lint and format with Ruff.
+# Runs `uv run ruff check .` and `uv run ruff format --check .`.
+# Blocks the commit if either fails.
+
+set -e
+
+echo "Running ruff check..."
+uv run ruff check .
+
+echo "Running ruff format --check..."
+uv run ruff format --check .

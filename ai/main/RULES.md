@@ -32,6 +32,16 @@ Mandatory conventions. Read before writing or modifying code.
 - Integration tests for repository + ingestion against test containers.
 - `pytest` must pass; coverage >= 80%.
 
+## Git hooks
+Hooks live in `.githooks/` (versioned). Activate them once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
+- `pre-commit`: runs `uv run ruff check .` and `uv run ruff format --check .`. Blocks the commit on failure.
+- `pre-push`: runs `graphify update .` and auto-commits any graph changes before the push travels.
+
 ## After each feature branch
-- Run **graphify** on the code; store the graph under `/ai/main/`. **This is the very last step of every developed feature**, after tests pass and the branch is approved/merged.
+- Run **graphify** on the code; store the graph under `/ai/main/graphify-out/`. **This is the very last step of every developed feature**, after tests pass and the branch is approved/merged (also handled by the `pre-push` hook).
 - Refresh `/ai/main/PROJECT.md` and `/ai/main/RULES.md` if conventions changed.

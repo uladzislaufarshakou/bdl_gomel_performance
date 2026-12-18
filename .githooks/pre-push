@@ -1,0 +1,15 @@
+#!/bin/sh
+# pre-push hook: refresh the code graph with graphify before pushing.
+# Runs `graphify update .` and auto-commits any graph changes so they
+# travel with the push. Uses --no-verify to avoid re-triggering hooks.
+
+set -e
+
+echo "Refreshing code graph with graphify..."
+graphify update .
+
+if ! git diff --quiet; then
+    echo "Graph changed — committing graph artifacts..."
+    git add -A
+    git commit --no-verify -m "Refresh code graph with graphify."
+fi
