@@ -1,25 +1,23 @@
 #!/bin/sh
-# pre-push hook: verify the code graph is up to date before pushing.
-# Runs `graphify update .` and compares only the meaningful output files
-# (graph.json, graph.html, GRAPH_REPORT.md, manifest.json) against the
-# committed artifacts in ai/main/graphify-out/. Aborts if they differ,
-# reminding the developer to commit the refreshed graph first.
+# pre-push hook: refresh the code graph with graphify before pushing.
+# Runs `graphify update .`, copies artifacts into ai/main/graphify-out/,
+# and auto-commits any graph changes so they travel with the push.
+# Uses --no-verify to avoid re-triggering hooks.
 
 set -e
 
-echo "Verifying code graph is up to date..."
+echo "Refreshing code graph with graphify..."
 graphify update .
 
-rm -rf /tmp/graphify-check-out
-cp -r graphify-out /tmp/graphify-check-out
+# Graphify writes to ./graphify-out; our canonical location is ai/main/graphify-out/.
+rm -rf ai/main/graphify-out
+cp -r graphify-out ai/main/graphify-out
 rm -rf graphify-out
 
-for f in graph.json graph.html; do
-    if ! diff -q "ai/main/graphify-out/$f" "/tmp/graphify-check-out/$f" > /dev/null 2>&1; then
-        echo "ERROR: Code graph is out of date ($f differs)."
-        echo "Run: git add ai/main/graphify-out/ && git commit -m 'Refresh code graph with graphify.'"
-        exit 1
-    fi
-done
+if ! git diff --quiet ai/main/graphify-out/; then
+    echo "Graph changed — committing graph artifacts..."
+    git add ai/main/graphify-out/
+    git commit --no-verify -m "Refresh code graph with graphify."
+fi
 
 echo "Code graph is up to date."
