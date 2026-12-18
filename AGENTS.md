@@ -26,4 +26,4 @@ Note: `docker compose up` app containers error in Phase 0 (entrypoints are Phase
 8. After each approved feature branch, refresh the code graph with **graphify** and store it under `/ai/main/`.
 
 ## Active phase
-See `/docs/PLAN.md` for the current phase and its deliverables. **Phase 0 — Project foundation** is complete (branch `feature/phase-0-foundation`, PR pending merge into `master`). The next phase is **Phase 1 — Domain layer**.
+See `/docs/PLAN.md` for the current phase and its deliverables. **Phase 1 — Domain layer** is complete and merged into `master`. The next phase is **Phase 2 — Twitch ingestion**.
