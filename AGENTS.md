@@ -1,0 +1,22 @@
+# AI Agent Documentation — bdl-gomel-performance
+
+Entry point for AI agents working on this project.
+
+## Navigation
+- Project description & tech stack: `/ai/main/PROJECT.md`
+- Mandatory coding conventions: `/ai/main/RULES.md`
+- Agent skills: `/ai/skills/`
+- People-facing documentation: `/docs/`
+- Requirements: `/docs/REQUIREMENTS.md`
+- Implementation plan: `/docs/PLAN.md`
+
+## How to work here
+1. Read `/ai/main/PROJECT.md` and `/ai/main/RULES.md` before writing code.
+2. Implement one feature at a time on a `feature/...`, `fix/...`, or `docs/...` branch (trunk = `master`).
+3. Follow the conventions in `RULES.md`: Python 3.14, Clean Architecture + OOP, Dishka DI, ~1 class per file, Google-format docstrings, type hints everywhere, no `from __future__ import annotations`, `uv` + `Ruff`, `pytest` + coverage.
+4. Write commit messages in imperative style, 1–3 sentences, capitalized, ending with a period.
+5. Squash-merge into `master` after review, testing, and approval.
+6. After each approved feature branch, refresh the code graph with **graphify** and store it under `/ai/main/`.
+
+## Active phase
+See `/docs/PLAN.md` for the current phase and its deliverables. We are currently in **Phase 0 — Project foundation** (docs only; implementation has not started).

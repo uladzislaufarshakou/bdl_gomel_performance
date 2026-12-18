@@ -1,0 +1,37 @@
+# Rules for AI agents — bdl-gomel-performance
+
+Mandatory conventions. Read before writing or modifying code.
+
+## Language & toolchain
+- Python 3.14 (`.python-version`).
+- Dependency management: `uv`.
+- Linting/formatting: `Ruff` (`ruff check`, `ruff format`).
+- Testing: `pytest` + `pytest-cov` (coverage threshold 80%).
+- Secrets: `pydantic-settings` via environment variables (`.env.example` template).
+
+## General code rules
+- **Do not** use `from __future__ import annotations`.
+- Non-Airflow code follows **Clean Architecture + OOP style**.
+- Dependency injection via **Dishka**.
+- **~1 class per file** in Clean OOP parts (`domain/`, `infrastructure/`, `application/`).
+- Document every public module/class/function with **Google-format docstrings**.
+- Use **type hints everywhere** (functions, methods, attributes, return types).
+
+## Commit messages
+- Imperative style, 1–3 sentences.
+- Start with a capital letter, end with a period.
+- Example: `Add async Twitch IRC client with reconnection handling.` (not "Added ...")
+
+## Git flow
+- Trunk = `master`.
+- Work on `feature/...`, `fix/...`, or `docs/...` branches.
+- PR + squash merge into `master` after review, testing, and approval.
+
+## Testing
+- Unit tests for domain, masking, LLM providers (mocks).
+- Integration tests for repository + ingestion against test containers.
+- `pytest` must pass; coverage >= 80%.
+
+## After each feature branch
+- Run **graphify** on the code; store the graph under `/ai/main/`.
+- Refresh `/ai/main/PROJECT.md` and `/ai/main/RULES.md` if conventions changed.
