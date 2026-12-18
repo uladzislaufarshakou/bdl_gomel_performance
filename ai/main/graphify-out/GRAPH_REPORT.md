@@ -1,17 +1,17 @@
 # Graph Report - bdl_gomel_performance  (2026-12-18)
 
 ## Corpus Check
-- 14 files · ~3,684 words
+- 15 files · ~3,888 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .lock 1)
 
 ## Summary
-- 75 nodes · 61 edges · 14 communities (8 shown, 6 thin omitted)
+- 84 nodes · 69 edges · 15 communities (9 shown, 6 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1005b2d9`
+- Built from commit: `b326b237`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,6 +19,7 @@
 - Implementation Plan — bdl-gomel-performance
 - Rules for AI agents — bdl-gomel-performance
 - Skill: caveman — Claude Code token-saving skill
+- CLAUDE.md — bdl-gomel-performance
 - Project — bdl-gomel-performance
 - Skill: rtk (Rust Token Killer)
 - Skill: step-develop
@@ -29,15 +30,15 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `Implementation Plan — bdl-gomel-performance` - 11 edges
-2. `Rules for AI agents — bdl-gomel-performance` - 8 edges
-3. `Skill: caveman — Claude Code token-saving skill` - 8 edges
-4. `Project — bdl-gomel-performance` - 7 edges
-5. `Skill: rtk (Rust Token Killer)` - 7 edges
-6. `Skill: step-develop` - 6 edges
-7. `AI Agent Documentation — bdl-gomel-performance` - 4 edges
-8. `Usage Case 1 — Twitch Chat Analyzer` - 4 edges
-9. `Requirements — bdl-gomel-performance` - 3 edges
-10. `Navigation` - 1 edges
+2. `CLAUDE.md — bdl-gomel-performance` - 8 edges
+3. `Rules for AI agents — bdl-gomel-performance` - 8 edges
+4. `Skill: caveman — Claude Code token-saving skill` - 8 edges
+5. `Project — bdl-gomel-performance` - 7 edges
+6. `Skill: rtk (Rust Token Killer)` - 7 edges
+7. `Skill: step-develop` - 6 edges
+8. `AI Agent Documentation — bdl-gomel-performance` - 4 edges
+9. `Usage Case 1 — Twitch Chat Analyzer` - 4 edges
+10. `Requirements — bdl-gomel-performance` - 3 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -45,7 +46,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (14 total, 6 thin omitted)
+## Communities (15 total, 6 thin omitted)
 
 ### Community 0 - "Implementation Plan — bdl-gomel-performance"
 Cohesion: 0.17
@@ -59,29 +60,33 @@ Nodes (8): After each feature branch, Commit messages, General code rules, Git f
 Cohesion: 0.22
 Nodes (8): Install, Real numbers (from the author's benchmarks), Skill: caveman — Claude Code token-saving skill, Source, Variants (same author), What it is, When NOT to use, When to use
 
-### Community 3 - "Project — bdl-gomel-performance"
+### Community 3 - "CLAUDE.md — bdl-gomel-performance"
+Cohesion: 0.22
+Nodes (8): Agent rules, CLAUDE.md — bdl-gomel-performance, Code graph, Communication Style (caveman zero-install alternative), How to develop (step-develop skill), Project, RTK, Stack
+
+### Community 4 - "Project — bdl-gomel-performance"
 Cohesion: 0.25
 Nodes (7): Architecture (Clean Architecture + OOP), Documentation, Git flow, Project — bdl-gomel-performance, Purpose, Tech stack, What the Twitch analyzer does
 
-### Community 4 - "Skill: rtk (Rust Token Killer)"
+### Community 5 - "Skill: rtk (Rust Token Killer)"
 Cohesion: 0.25
 Nodes (7): Caveats (read before relying on it), How to use, Related, Skill: rtk (Rust Token Killer), What it does (filtering strategies), What it is, When to use
 
-### Community 5 - "Skill: step-develop"
+### Community 6 - "Skill: step-develop"
 Cohesion: 0.29
 Nodes (6): How to run (the step-develop flow), Output expected, Purpose, Related, Skill: step-develop, When to invoke
 
-### Community 6 - "Usage Case 1 — Twitch Chat Analyzer"
+### Community 7 - "Usage Case 1 — Twitch Chat Analyzer"
 Cohesion: 0.29
 Nodes (6): Functional requirements, Non-functional requirements, Out of scope for this iteration, Project purpose, Requirements — bdl-gomel-performance, Usage Case 1 — Twitch Chat Analyzer
 
-### Community 7 - "AI Agent Documentation — bdl-gomel-performance"
+### Community 8 - "AI Agent Documentation — bdl-gomel-performance"
 Cohesion: 0.40
 Nodes (4): Active phase, AI Agent Documentation — bdl-gomel-performance, How to work here, Navigation
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `bdl-gomel-performance`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 66 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 74 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
