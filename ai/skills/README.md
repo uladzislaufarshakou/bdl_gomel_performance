@@ -7,4 +7,6 @@ Add skill files here as needed. Each skill should be a self-contained `.md` file
 The root `AGENTS.md` points to `/ai/main/` for project description and rules; `/ai/skills/` holds the skills inventory.
 
 Available skills:
-- `step-develop.md` — triggers development of any feature (custom or planned, next part of `/docs/PLAN.md`) and runs the full step-develop flow, ending with a graphify graph refresh under `/ai/main/`.
+- `step-develop.md` — triggers development of any feature (custom or planned, next part of `/docs/PLAN.md`) and runs the full step-develop flow, ending with a graphify graph refresh under `/ai/main/` and `/ai/main/graphify-out/`.
+- `rtk.md` — Rust Token Killer: compress shell command output to save AI agent context tokens.
+- `caveman.md` — Caveman (printf) debugging: temporary print statements to observe runtime values, plus Wilma and structlog alternatives.
