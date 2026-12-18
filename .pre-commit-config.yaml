@@ -1,0 +1,14 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: graphify-update
+        name: graphify update code graph
+        entry: bash -c 'graphify update . && rm -rf ai/main/graphify-out && cp -r graphify-out ai/main/graphify-out && rm -rf graphify-out && git add ai/main/graphify-out/'
+        language: system
+        pass_filenames: false
