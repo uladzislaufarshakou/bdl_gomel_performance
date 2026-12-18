@@ -1,12 +1,14 @@
 {
   "0": "Implementation Plan — bdl-gomel-performance",
-  "1": "Project — bdl-gomel-performance",
-  "2": "Rules for AI agents — bdl-gomel-performance",
+  "1": "Rules for AI agents — bdl-gomel-performance",
+  "2": "Project — bdl-gomel-performance",
   "3": "Skill: step-develop",
   "4": "Usage Case 1 — Twitch Chat Analyzer",
   "5": "AI Agent Documentation — bdl-gomel-performance",
   "6": "skills/README.md",
-  "7": "__init__.py",
-  "8": "bdl-gomel-performance",
-  "9": "README.md"
+  "7": "pre-commit",
+  "8": "pre-push",
+  "9": "__init__.py",
+  "10": "bdl-gomel-performance",
+  "11": "README.md"
 }
