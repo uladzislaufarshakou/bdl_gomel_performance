@@ -16,7 +16,7 @@ Entry point for AI agents working on this project.
 ## How to work here
 1. Read `/ai/main/PROJECT.md` and `/ai/main/RULES.md` before writing code.
 2. Implement one feature at a time on a `feature/...`, `fix/...`, or `docs/...` branch (trunk = `master`).
-3. Follow the conventions in `RULES.md`: Python 3.14, Clean Architecture + OOP, Dishka DI, ~1 class per file, Google-format docstrings, type hints everywhere, no `from __future__ import annotations`, `uv` + `Ruff`, `pytest` + coverage. Every `__init__.py` has a package-level Google-format docstring and `__all__: list = []`.
+3. Follow the conventions in `RULES.md`: Python 3.14, Clean Architecture + OOP, Dishka DI, ~1 class per file, Google-format docstrings, type hints everywhere, no `from __future__ import annotations`, `uv` + `Ruff`, `pytest` + coverage. Use the `I` prefix on interface classes and the base name for their modules, as in `IClient` in `client.py`. Every `__init__.py` has a package-level Google-format docstring and `__all__: list = []`.
 4. Validate before review: run `uv sync`, `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`, `docker compose config`, and `docker compose build`. All must pass.
 
 Note: `docker compose up` app containers error in Phase 0 (entrypoints are Phase 5). `docker compose up` without errors is Phase 5 validation, not Phase 0.

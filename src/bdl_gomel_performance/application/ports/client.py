@@ -1,4 +1,4 @@
-"""Application port for real-time chat clients."""
+"""Platform-neutral port for real-time chat clients."""
 
 from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable

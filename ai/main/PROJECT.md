@@ -19,9 +19,10 @@ Python 3.14, uv, Ruff, FastAPI, Pydantic, pydantic-settings, Dishka (DI), Stream
 ## Architecture (Clean Architecture + OOP)
 - `domain/` — entities, value objects, repository and service interfaces (no infrastructure).
 - `infrastructure/` — Twitch IRC client, Postgres repository, LLM providers, bad-word maskers.
-- `application/` — use-case services (ingestion, analysis).
+- `application/` — use-case services (ingestion, analysis) and ports such as `IClient` in `application/ports/client.py`.
 - `presentation/` — FastAPI routers/WebSocket, Streamlit UI.
 - ~1 class per file; dependency injection via Dishka.
+- Interface classes use the `I` prefix. Their modules use the base name in snake_case.
 
 ## Documentation
 - People docs: `/docs/` (REQUIREMENTS.md, PLAN.md, plus per-feature guides after approval).
