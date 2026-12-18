@@ -5,6 +5,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from bdl_gomel_performance.application.ports.twitch_client_port import (
+    TwitchClientPort,
+)
 from bdl_gomel_performance.application.services.chat_ingestion_service import (
     ChatIngestionService,
 )
@@ -12,7 +15,6 @@ from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
 from bdl_gomel_performance.domain.repositories.chat_message_repository import (
     ChatMessageRepository,
 )
-from bdl_gomel_performance.infrastructure.twitch.twitch_client import TwitchClient
 from bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper import (
     TwitchMessageMapper,
 )
@@ -30,7 +32,7 @@ def message() -> ChatMessage:
 
 @pytest.fixture
 def client() -> MagicMock:
-    return MagicMock(spec=TwitchClient)
+    return MagicMock(spec=TwitchClientPort)
 
 
 @pytest.fixture

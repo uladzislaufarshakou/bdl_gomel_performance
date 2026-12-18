@@ -5,6 +5,9 @@ from collections.abc import Awaitable, Callable
 
 import structlog
 
+from bdl_gomel_performance.application.ports.twitch_client_port import (
+    TwitchClientPort,
+)
 from bdl_gomel_performance.infrastructure.twitch.twitch_auth import TwitchAuth
 
 logger = structlog.get_logger(__name__)
@@ -13,7 +16,7 @@ _PING = "PING"
 _PONG = "PONG :tmi.twitch.tv"
 
 
-class TwitchClient:
+class TwitchClient(TwitchClientPort):
     """Async Twitch IRC client with channel configuration and reconnection.
 
     Connects to Twitch IRC (``irc.twitch.tv``), authenticates with a bot

@@ -12,11 +12,13 @@ from typing import Any
 
 import structlog
 
+from bdl_gomel_performance.application.ports.twitch_client_port import (
+    TwitchClientPort,
+)
 from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
 from bdl_gomel_performance.domain.repositories.chat_message_repository import (
     ChatMessageRepository,
 )
-from bdl_gomel_performance.infrastructure.twitch.twitch_client import TwitchClient
 from bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper import (
     TwitchMessageMapper,
 )
@@ -42,7 +44,7 @@ class ChatIngestionService:
 
     def __init__(
         self,
-        client: TwitchClient,
+        client: TwitchClientPort,
         repository: ChatMessageRepository,
         mapper: TwitchMessageMapper,
         publish: Callable[[str, ChatMessage], Awaitable[None]] | None = None,
@@ -53,8 +55,8 @@ class ChatIngestionService:
         self._publish = publish
 
     @property
-    def client(self) -> TwitchClient:
-        """Return the Twitch IRC client used by this service."""
+    def client(self) -> TwitchClientPort:
+        """Return the Twitch client port used by this service."""
         return self._client
 
     async def start(self) -> None:
