@@ -1,17 +1,17 @@
 # Graph Report - bdl_gomel_performance  (2026-12-18)
 
 ## Corpus Check
-- 19 files · ~4,266 words
+- 19 files · ~4,385 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 5, .example 1, .lock 1)
 
 ## Summary
-- 178 nodes · 194 edges · 21 communities (15 shown, 6 thin omitted)
+- 179 nodes · 195 edges · 21 communities (15 shown, 6 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1ac3aca8`
+- Built from commit: `172c767e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,8 +22,8 @@
 - environment
 - Implementation Plan — bdl-gomel-performance
 - web
-- hooks
 - Rules for AI agents — bdl-gomel-performance
+- hooks
 - Skill: caveman — Claude Code token-saving skill
 - CLAUDE.md — bdl-gomel-performance
 - Project — bdl-gomel-performance
@@ -39,8 +39,8 @@
 1. `environment` - 11 edges
 2. `environment` - 11 edges
 3. `Implementation Plan — bdl-gomel-performance` - 11 edges
-4. `CLAUDE.md — bdl-gomel-performance` - 8 edges
-5. `Rules for AI agents — bdl-gomel-performance` - 8 edges
+4. `Rules for AI agents — bdl-gomel-performance` - 9 edges
+5. `CLAUDE.md — bdl-gomel-performance` - 8 edges
 6. `Skill: caveman — Claude Code token-saving skill` - 8 edges
 7. `postgres` - 7 edges
 8. `get_logger()` - 7 edges
@@ -88,13 +88,13 @@ Nodes (11): Implementation Plan — bdl-gomel-performance, Phase 0 — Project f
 Cohesion: 0.18
 Nodes (11): condition, api, API_BASE_URL, STREAMLIT_SERVER_ADDRESS, STREAMLIT_SERVER_HEADLESS, STREAMLIT_SERVER_PORT, web, container_name (+3 more)
 
-### Community 6 - "hooks"
+### Community 6 - "Rules for AI agents — bdl-gomel-performance"
+Cohesion: 0.20
+Nodes (9): After each feature branch, Commit messages, General code rules, Git flow, Git hooks, Language & toolchain, Rules for AI agents — bdl-gomel-performance, Testing (+1 more)
+
+### Community 7 - "hooks"
 Cohesion: 0.20
 Nodes (9): entry, id, language, name, pass_filenames, repos, hooks, repo (+1 more)
-
-### Community 7 - "Rules for AI agents — bdl-gomel-performance"
-Cohesion: 0.22
-Nodes (8): After each feature branch, Commit messages, General code rules, Git flow, Git hooks, Language & toolchain, Rules for AI agents — bdl-gomel-performance, Testing
 
 ### Community 8 - "Skill: caveman — Claude Code token-saving skill"
 Cohesion: 0.22
@@ -126,14 +126,14 @@ Nodes (5): Active phase, AI Agent Documentation — bdl-gomel-performance, Commu
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `bdl-gomel-performance`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 115 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 116 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `services` connect `postgres` to `api`, `web`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **What connects `bdl-gomel-performance` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `postgres` be split into smaller, more focused modules?**

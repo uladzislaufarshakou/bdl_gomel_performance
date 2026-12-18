@@ -32,6 +32,16 @@ Mandatory conventions. Read before writing or modifying code.
 - Integration tests for repository + ingestion against test containers.
 - `pytest` must pass; coverage >= 80%.
 
+## Validate before review
+Before pushing a branch or opening a PR, the agent must run and pass all of the following:
+- `uv sync`
+- `uv run ruff check`
+- `uv run ruff format --check`
+- `uv run pytest`
+- `docker compose config`
+
+Only after all validation passes may the branch be pushed and a PR opened.
+
 ## Git hooks
 Hooks are managed by **pre-commit** (config in `.pre-commit-config.yaml`). Activate them once per clone:
 
