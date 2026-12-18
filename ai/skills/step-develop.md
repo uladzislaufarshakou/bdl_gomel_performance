@@ -10,11 +10,14 @@ Trigger the development of any feature — whether it is the next planned item f
 ## How to run (the step-develop flow)
 1. **Read the plan.** Open `/docs/PLAN.md` and identify the current phase and its next undone deliverable. If the user requested a custom feature, clarify its scope and record it as a new item (or a new phase) before proceeding.
 2. **Create a branch.** From `master` (trunk), create a `feature/...` branch for the work. Name it descriptively, e.g. `feature/twitch-ingestion`, `feature/streamlit-ui`.
-3. **Implement.** Follow `/ai/main/RULES.md`: Python 3.14, Clean Architecture + OOP, Dishka DI, ~1 class per file, Google-format docstrings, type hints everywhere, no `from __future__ import annotations`.
+3. **Implement.** Follow `/ai/main/RULES.md`: Python 3.14, Clean Architecture + OOP, Dishka DI, ~1 class per file, Google-format docstrings, type hints everywhere, no `from __future__ import annotations`. Every `__init__.py` has a package-level Google-format docstring and `__all__: list = []`.
 4. **Lint & format.** Run `ruff check` and `ruff format --check` (or `ruff format` to fix). Fix all findings.
 5. **Test.** Write/extend tests under `tests/`. Run `pytest` with coverage (`pytest-cov`); enforce the 80% coverage threshold.
-6. **Commit.** Commit on the feature branch with an imperative message: 1–3 sentences, capitalized, ending with a period. Example: `Add async Twitch IRC client with reconnection handling.`
-7. **Push & PR.** Push the branch and open a PR against `master` using `gh pr create`. Request review.
+6. **Validate before review.** Run `uv sync`, `ruff check`, `ruff format --check`, `pytest`, `docker compose config`, and `docker compose build`. All must pass before proceeding.
+
+Note: `docker compose up` app containers error in Phase 0 (entrypoints are Phase 5). `docker compose up` without errors is Phase 5 validation.
+7. **Commit.** Commit on the feature branch with an imperative message: 1–3 sentences, capitalized, ending with a period. Example: `Add async Twitch IRC client with reconnection handling.`
+8. **Push & PR.** Push the branch and open a PR against `master` using `gh pr create`. Request review.
 8. **After approval + squash merge into master.** The work is done.
 9. **At the very end: refresh the graph.** Run **graphify** on the updated code and store the graph artifact under `/ai/main/`. Refresh `/ai/main/PROJECT.md` and `/ai/main/RULES.md` if conventions changed. This is the final step of every developed feature.
 
