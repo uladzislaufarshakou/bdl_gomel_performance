@@ -1,28 +1,28 @@
 # Graph Report - bdl_gomel_performance  (2026-12-18)
 
 ## Corpus Check
-- 19 files · ~4,494 words
+- 19 files · ~4,572 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 5, .example 1, .lock 1)
 
 ## Summary
-- 179 nodes · 195 edges · 21 communities (15 shown, 6 thin omitted)
+- 182 nodes · 198 edges · 21 communities (15 shown, 6 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `29548de3`
+- Built from commit: `3e449160`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- logging.py
 - postgres
-- api
+- logging.py
+- web
 - environment
 - Implementation Plan — bdl-gomel-performance
-- web
 - Rules for AI agents — bdl-gomel-performance
+- healthcheck
 - hooks
 - Skill: caveman — Claude Code token-saving skill
 - CLAUDE.md — bdl-gomel-performance
@@ -32,6 +32,7 @@
 - Skill: step-develop
 - Usage Case 1 — Twitch Chat Analyzer
 - AI Agent Documentation — bdl-gomel-performance
+- bdl_gomel_performance/__init__.py
 - skills/README.md
 - bdl-gomel-performance
 
@@ -64,17 +65,17 @@
 
 ## Communities (21 total, 6 thin omitted)
 
-### Community 0 - "logging.py"
+### Community 0 - "postgres"
+Cohesion: 0.11
+Nodes (19): container_name, depends_on, ports, postgres, redis, condition, container_name, image (+11 more)
+
+### Community 1 - "logging.py"
 Cohesion: 0.15
 Nodes (5): configure_logging(), get_logger(), test_configure_logging_json_output(), test_get_logger_returns_bound_logger(), test_log_level_filters_messages()
 
-### Community 1 - "postgres"
-Cohesion: 0.13
-Nodes (18): interval, retries, test, timeout, container_name, healthcheck, image, ports (+10 more)
-
-### Community 2 - "api"
-Cohesion: 0.16
-Nodes (16): build, container_name, depends_on, ports, context, dockerfile, postgres, redis (+8 more)
+### Community 2 - "web"
+Cohesion: 0.14
+Nodes (16): build, condition, context, dockerfile, api, API_BASE_URL, STREAMLIT_SERVER_ADDRESS, STREAMLIT_SERVER_HEADLESS (+8 more)
 
 ### Community 3 - "environment"
 Cohesion: 0.29
@@ -84,13 +85,13 @@ Nodes (13): environment, ENVIRONMENT, LOG_LEVEL, POSTGRES_DB, POSTGRES_HOST, POS
 Cohesion: 0.17
 Nodes (11): Implementation Plan — bdl-gomel-performance, Phase 0 — Project foundation, Phase 1 — Domain layer (Clean Architecture), Phase 2 — Twitch ingestion, Phase 3 — Storage layer, Phase 4 — LLM providers + bad-word masking, Phase 5 — Application layer: FastAPI + Streamlit, Phase 6 — Orchestration (Airflow) — contingent (+3 more)
 
-### Community 5 - "web"
-Cohesion: 0.18
-Nodes (11): condition, api, API_BASE_URL, STREAMLIT_SERVER_ADDRESS, STREAMLIT_SERVER_HEADLESS, STREAMLIT_SERVER_PORT, web, container_name (+3 more)
-
-### Community 6 - "Rules for AI agents — bdl-gomel-performance"
+### Community 5 - "Rules for AI agents — bdl-gomel-performance"
 Cohesion: 0.20
 Nodes (9): After each feature branch, Commit messages, General code rules, Git flow, Git hooks, Language & toolchain, Rules for AI agents — bdl-gomel-performance, Testing (+1 more)
+
+### Community 6 - "healthcheck"
+Cohesion: 0.27
+Nodes (10): interval, retries, test, timeout, healthcheck, container_name, healthcheck, image (+2 more)
 
 ### Community 7 - "hooks"
 Cohesion: 0.20
@@ -126,19 +127,21 @@ Nodes (5): Active phase, AI Agent Documentation — bdl-gomel-performance, Commu
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `bdl-gomel-performance`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 116 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 117 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `services` connect `postgres` to `api`, `web`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+- **Why does `services` connect `postgres` to `web`, `healthcheck`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **What connects `bdl-gomel-performance` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `postgres` be split into smaller, more focused modules?**
-  _Cohesion score 0.1286549707602339 - nodes in this community are weakly interconnected._
-- **Why does `web` connect `web` to `postgres`, `api`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
-- **Why does `api` connect `api` to `postgres`, `environment`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+  _Cohesion score 0.11052631578947368 - nodes in this community are weakly interconnected._
+- **Why does `web` connect `web` to `postgres`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Should `web` be split into smaller, more focused modules?**
+  _Cohesion score 0.14166666666666666 - nodes in this community are weakly interconnected._
+- **Why does `api` connect `postgres` to `web`, `environment`?**
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._

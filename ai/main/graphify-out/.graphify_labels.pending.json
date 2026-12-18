@@ -1,11 +1,11 @@
 {
-  "0": "logging.py",
-  "1": "postgres",
-  "2": "api",
+  "0": "postgres",
+  "1": "logging.py",
+  "2": "web",
   "3": "environment",
   "4": "Implementation Plan — bdl-gomel-performance",
-  "5": "web",
-  "6": "Rules for AI agents — bdl-gomel-performance",
+  "5": "Rules for AI agents — bdl-gomel-performance",
+  "6": "healthcheck",
   "7": "hooks",
   "8": "Skill: caveman — Claude Code token-saving skill",
   "9": "CLAUDE.md — bdl-gomel-performance",
@@ -15,9 +15,9 @@
   "13": "Skill: step-develop",
   "14": "Usage Case 1 — Twitch Chat Analyzer",
   "15": "AI Agent Documentation — bdl-gomel-performance",
-  "16": "skills/README.md",
-  "17": "bdl_gomel_performance/__init__.py",
-  "18": "bdl-gomel-performance",
-  "19": "README.md",
-  "20": "tests/__init__.py"
+  "16": "bdl_gomel_performance/__init__.py",
+  "17": "skills/README.md",
+  "18": "tests/__init__.py",
+  "19": "bdl-gomel-performance",
+  "20": "README.md"
 }

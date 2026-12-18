@@ -15,6 +15,7 @@ Mandatory conventions. Read before writing or modifying code.
 - Dependency injection via **Dishka**.
 - **~1 class per file** in Clean OOP parts (`domain/`, `infrastructure/`, `application/`).
 - Document every public module/class/function with **Google-format docstrings**.
+- Every `__init__.py` must have a package-level Google-format docstring and `__all__: list = []` populated with exported names.
 - Use **type hints everywhere** (functions, methods, attributes, return types).
 
 ## Commit messages
