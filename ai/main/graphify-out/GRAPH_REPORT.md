@@ -1,7 +1,7 @@
 # Graph Report - bdl_gomel_performance  (2026-12-18)
 
 ## Corpus Check
-- 19 files · ~4,244 words
+- 19 files · ~4,252 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 5, .example 1, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cd6cc70d`
+- Built from commit: `6576c578`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

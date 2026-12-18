@@ -19,4 +19,4 @@ Entry point for AI agents working on this project.
 6. After each approved feature branch, refresh the code graph with **graphify** and store it under `/ai/main/`.
 
 ## Active phase
-See `/docs/PLAN.md` for the current phase and its deliverables. We are currently in **Phase 0 — Project foundation** (docs only; implementation has not started).
+See `/docs/PLAN.md` for the current phase and its deliverables. **Phase 0 — Project foundation** is complete (branch `feature/phase-0-foundation`, PR pending merge into `master`). The next phase is **Phase 1 — Domain layer**.
