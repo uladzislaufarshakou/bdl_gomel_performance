@@ -1,17 +1,17 @@
 # Graph Report - bdl_gomel_performance  (2026-12-18)
 
 ## Corpus Check
-- 19 files · ~4,252 words
+- 19 files · ~4,266 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 5, .example 1, .lock 1)
 
 ## Summary
-- 177 nodes · 193 edges · 21 communities (15 shown, 6 thin omitted)
+- 178 nodes · 194 edges · 21 communities (15 shown, 6 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6576c578`
+- Built from commit: `6e6f7d60`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -102,7 +102,7 @@ Nodes (8): Install, Real numbers (from the author's benchmarks), Skill: caveman 
 
 ### Community 9 - "CLAUDE.md — bdl-gomel-performance"
 Cohesion: 0.22
-Nodes (8): Agent rules, CLAUDE.md — bdl-gomel-performance, Code graph, Communication Style (caveman zero-install alternative), How to develop (step-develop skill), Project, RTK, Stack
+Nodes (8): Agent rules, CLAUDE.md — bdl-gomel-performance, Code graph, Communication Style (caveman / telegraph), How to develop (step-develop skill), Project, RTK, Stack
 
 ### Community 10 - "Project — bdl-gomel-performance"
 Cohesion: 0.25
@@ -121,12 +121,12 @@ Cohesion: 0.29
 Nodes (6): Functional requirements, Non-functional requirements, Out of scope for this iteration, Project purpose, Requirements — bdl-gomel-performance, Usage Case 1 — Twitch Chat Analyzer
 
 ### Community 15 - "AI Agent Documentation — bdl-gomel-performance"
-Cohesion: 0.40
-Nodes (4): Active phase, AI Agent Documentation — bdl-gomel-performance, How to work here, Navigation
+Cohesion: 0.33
+Nodes (5): Active phase, AI Agent Documentation — bdl-gomel-performance, Communication style, How to work here, Navigation
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `bdl-gomel-performance`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 114 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 115 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -139,6 +139,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `postgres` be split into smaller, more focused modules?**
   _Cohesion score 0.1286549707602339 - nodes in this community are weakly interconnected._
 - **Why does `web` connect `web` to `postgres`, `api`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Why does `api` connect `api` to `postgres`, `environment`?**
   _High betweenness centrality (0.029) - this node is a cross-community bridge._

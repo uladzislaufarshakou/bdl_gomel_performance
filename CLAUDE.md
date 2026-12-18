@@ -1,8 +1,7 @@
 # CLAUDE.md — bdl-gomel-performance
 
-## Communication Style (caveman zero-install alternative)
-Respond like a caveman. No articles, no filler words, no pleasantries.
-Short. Direct. Code speaks for itself.
+## Communication Style (caveman / telegraph)
+Telegraph. Short. Direct. No apologies. No filler. No pleasantries. State facts only. No articles where possible.
 
 ## Project
 Big Data performance demo for university students — Usage Case 1: Twitch Chat Analyzer.

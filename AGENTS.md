@@ -1,5 +1,8 @@
 # AI Agent Documentation — bdl-gomel-performance
 
+## Communication style
+Telegraph. Short. Direct. No apologies. No filler. No pleasantries. State facts only.
+
 Entry point for AI agents working on this project.
 
 ## Navigation
