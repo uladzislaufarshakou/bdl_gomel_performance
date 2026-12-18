@@ -26,7 +26,7 @@ Python 3.14, uv, Ruff, FastAPI, Pydantic, pydantic-settings, Dishka (DI), Stream
 ## Documentation
 - People docs: `/docs/` (REQUIREMENTS.md, PLAN.md, plus per-feature guides after approval).
 - AI agent docs: this file, `/ai/main/RULES.md`, `/ai/skills/`.
-- Code graph (refreshed after each approved feature branch): `/ai/main/`.
+- Code graph (refreshed after each approved feature branch via graphify): `/ai/main/graphify-out/`.
 
 ## Git flow
 Trunk-based. Trunk = `master`. `feature/...`, `fix/...`, `docs/...` → PR + squash merge into `master`. Commit messages: imperative, 1–3 sentences, capitalized, ending with a period.
