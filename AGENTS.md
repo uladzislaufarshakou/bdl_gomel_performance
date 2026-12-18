@@ -17,7 +17,9 @@ Entry point for AI agents working on this project.
 1. Read `/ai/main/PROJECT.md` and `/ai/main/RULES.md` before writing code.
 2. Implement one feature at a time on a `feature/...`, `fix/...`, or `docs/...` branch (trunk = `master`).
 3. Follow the conventions in `RULES.md`: Python 3.14, Clean Architecture + OOP, Dishka DI, ~1 class per file, Google-format docstrings, type hints everywhere, no `from __future__ import annotations`, `uv` + `Ruff`, `pytest` + coverage.
-4. Validate before review: run `uv sync`, `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`, and `docker compose config`. All must pass.
+4. Validate before review: run `uv sync`, `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`, `docker compose config`, and `docker compose build`. All must pass.
+
+Note: `docker compose up` app containers error in Phase 0 (entrypoints are Phase 5). `docker compose up` without errors is Phase 5 validation, not Phase 0.
 5. Write commit messages in imperative style, 1–3 sentences, capitalized, ending with a period.
 6. Push branch and open PR against `master` only after all validation passes.
 7. Squash-merge into `master` after review, testing, and approval.

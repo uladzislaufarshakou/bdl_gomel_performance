@@ -39,6 +39,9 @@ Before pushing a branch or opening a PR, the agent must run and pass all of the 
 - `uv run ruff format --check`
 - `uv run pytest`
 - `docker compose config`
+- `docker compose build` — all service images must build successfully
+
+Note: `docker compose up` app containers (api, worker, web) will error in Phase 0 because their CMD entrypoints (`presentation.fastapi_app.main`, `streamlit_app/app.py`, `worker`) are Phase 5 deliverables. Infra (postgres, redis) is healthy. `docker compose up` without errors is a Phase 5 validation, not Phase 0.
 
 Only after all validation passes may the branch be pushed and a PR opened.
 
