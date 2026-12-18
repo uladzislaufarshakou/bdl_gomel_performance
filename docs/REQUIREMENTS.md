@@ -11,9 +11,9 @@ Collect messages from the real-time Twitch chat of any selected streamer, show t
 
 | ID | Requirement |
 |----|-------------|
-| FR-01 | **Async Twitch ingestion.** Connect to the real-time chat of a configurable Twitch streamer channel via Twitch IRC (`irc.twitch.tv`) and collect chat messages asynchronously. |
+| FR-01 | **Async Twitch ingestion.** Connect to the real-time chat of a configurable Twitch streamer channel via Twitch IRC (`irc.twitch.tv`) and collect chat messages asynchronously. The ingestion layer must support dynamic (re)configuration so the system can adapt and start tracking a different streamer when the user changes the streamer from the UI. |
 | FR-02 | **Twitch authentication.** Support Twitch developer app Client ID and bot OAuth token. Credentials are managed through `pydantic-settings`; documentation must include the student-facing registration steps. |
-| FR-03 | **Live chat UI.** Streamlit frontend displays the live chat feed, backed by a FastAPI backend. Real-time messages are pushed via WebSocket; history is available via REST. |
+| FR-03 | **Configurable live chat UI.** Streamlet frontend lets the user enter any online streamer nickname or stream link from the UI; the system adapts and starts tracking that streamer's chat dynamically. Real-time messages are pushed via WebSocket; history is available via REST. |
 | FR-04 | **Toxicity analysis.** AI analyzes chat comments and computes the toxicity level of the chat audience (aggregate score over time, per-message labels). |
 | FR-05 | **Topic extraction.** AI defines the main topics of the chat conversation (keywords / topic clusters) and exposes them for visualization. |
 | FR-06 | **Bad-word masking (strongest approach).** A masking layer sits in front of everything shown to students. It uses per-language profanity lists (EN, RU, PL, UKR) with regex matching that also catches ASCII pastes such as `boobs`, and falls back to AI-based masking for nuance. Masked text is what the Streamlit UI renders. |

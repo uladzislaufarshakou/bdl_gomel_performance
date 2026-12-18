@@ -71,10 +71,10 @@ Deliverables:
 - `presentation/fastapi_app/main.py` — FastAPI app with Dishka container setup.
 - `presentation/fastapi_app/routers/chat.py` — WebSocket `/ws/chat/{streamer}` for live messages; REST `GET /messages`, `GET /stats`.
 - `presentation/fastapi_app/dependencies.py` — Dishka providers.
-- `presentation/streamlit_app/app.py` — Streamlit UI: live chat feed, streamer selector, toxicity gauge, topics word cloud. Renders only masked text.
+- `presentation/streamlit_app/app.py` — Streamlit UI: input field to enter any online streamer nickname/stream link, dynamic streamer (re)tracking so the system adapts to a new streamer, live chat feed, toxicity gauge, topics word cloud. Renders only masked text.
 - Docker Compose wiring: `api`, `worker`, `web` services; Redis for pub/sub message distribution.
 
-Definition of done: `docker compose up` brings up the stack; Streamlit shows live (masked) chat, toxicity score, and topics for a configured streamer.
+Definition of done: `docker compose up` brings up the stack; Streamlit lets the user enter any streamer nickname/link, the system adapts and tracks that streamer, and shows live (masked) chat, toxicity score, and topics.
 
 ## Phase 6 — Orchestration (Airflow) — contingent
 **Goal:** Scheduled aggregation/reporting DAGs, only if Airflow works on Python 3.14.

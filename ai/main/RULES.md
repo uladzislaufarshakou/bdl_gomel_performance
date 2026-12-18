@@ -33,5 +33,5 @@ Mandatory conventions. Read before writing or modifying code.
 - `pytest` must pass; coverage >= 80%.
 
 ## After each feature branch
-- Run **graphify** on the code; store the graph under `/ai/main/`.
+- Run **graphify** on the code; store the graph under `/ai/main/`. **This is the very last step of every developed feature**, after tests pass and the branch is approved/merged.
 - Refresh `/ai/main/PROJECT.md` and `/ai/main/RULES.md` if conventions changed.

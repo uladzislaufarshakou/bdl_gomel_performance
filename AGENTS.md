@@ -5,7 +5,7 @@ Entry point for AI agents working on this project.
 ## Navigation
 - Project description & tech stack: `/ai/main/PROJECT.md`
 - Mandatory coding conventions: `/ai/main/RULES.md`
-- Agent skills: `/ai/skills/`
+- Agent skills: `/ai/skills/` (see `step-develop.md` to start developing the next planned/custom feature).
 - People-facing documentation: `/docs/`
 - Requirements: `/docs/REQUIREMENTS.md`
 - Implementation plan: `/docs/PLAN.md`
