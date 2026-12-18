@@ -1,7 +1,8 @@
 #!/bin/sh
-# pre-commit hook: lint and format with Ruff.
-# Runs `uv run ruff check .` and `uv run ruff format --check .`.
-# Blocks the commit if either fails.
+# pre-commit hook: lint, format, and refresh the code graph.
+# Runs `uv run ruff check .`, `uv run ruff format --check .`,
+# and `graphify update .` (artifacts stored in ai/main/graphify-out/).
+# Blocks the commit if lint or format fails.
 
 set -e
 
@@ -10,3 +11,16 @@ uv run ruff check .
 
 echo "Running ruff format --check..."
 uv run ruff format --check .
+
+echo "Refreshing code graph with graphify..."
+graphify update .
+
+# Graphify writes to ./graphify-out; our canonical location is ai/main/graphify-out/.
+rm -rf ai/main/graphify-out
+cp -r graphify-out ai/main/graphify-out
+rm -rf graphify-out
+
+if ! git diff --quiet ai/main/graphify-out/; then
+    echo "Graph changed — staging graph artifacts..."
+    git add ai/main/graphify-out/
+fi
