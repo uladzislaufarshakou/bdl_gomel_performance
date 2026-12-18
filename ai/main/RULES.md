@@ -33,14 +33,14 @@ Mandatory conventions. Read before writing or modifying code.
 - `pytest` must pass; coverage >= 80%.
 
 ## Git hooks
-Hooks live in `.githooks/` (versioned). Activate them once per clone:
+Hooks are managed by **pre-commit** (config in `.pre-commit-config.yaml`). Activate them once per clone:
 
 ```
-git config core.hooksPath .githooks
+uv sync              # ensures .venv exists
+uv run pre-commit install
 ```
 
-- `pre-commit`: runs `uv run ruff check .` and `uv run ruff format --check .`. Blocks the commit on failure.
-- `pre-push`: runs `graphify update .` and auto-commits any graph changes before the push travels.
+- `pre-commit`: runs `ruff check`, `ruff format`, and `graphify update` (refreshes code graph under `ai/main/graphify-out/`). Blocks the commit on failure.
 
 ## After each feature branch
 - Run **graphify** on the code; store the graph under `/ai/main/graphify-out/`. **This is the very last step of every developed feature**, after tests pass and the branch is approved/merged (also handled by the `pre-push` hook).

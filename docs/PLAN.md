@@ -11,10 +11,10 @@ Deliverables:
 - `docker-compose.yml`: base services — Postgres, Redis, API (FastAPI), worker, web (Streamlit). Airflow service added in Phase 6 if 3.14-compatible.
 - Dockerfiles for `api`, `worker`, `web` (Python 3.14).
 - Logging setup: `structlog` JSON logging to stdout for all services.
-- `/ai/main/PROJECT.md`, `/ai/main/RULES.md`, `/ai/skills/README.md`, root `AGENTS.md`.
-- Git hooks in `.githooks/`: `pre-commit` (Ruff lint + format), `pre-push` (graphify update). Activate with `git config core.hooksPath .githooks`.
+- `/ai/main/PROJECT.md`, `/ai/main/RULES.md`, `/ai/skills/README.md`, root `AGENTS.md`, `CLAUDE.md`.
+- Git hooks via **pre-commit** (`.pre-commit-config.yaml`): `ruff-check`, `ruff-format`, `graphify-update`. Activate with `uv run pre-commit install`.
 
-Definition of done: `uv sync`, `ruff check`, `ruff format --check`, and `docker compose config` all succeed.
+Definition of done: `uv sync`, `uv run pre-commit install`, `ruff check`, `ruff format --check`, and `docker compose config` all succeed.
 
 ## Phase 1 — Domain layer (Clean Architecture)
 **Goal:** Core domain model with no infrastructure dependencies.
