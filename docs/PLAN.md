@@ -40,6 +40,7 @@ Deliverables:
 - `infrastructure/twitch/twitch_settings.py` — loads the Client ID, user token, and channel login with Pydantic Settings. See the [Twitch setup guide](TWITCH_SETUP.md).
 - `infrastructure/twitch/twitch_message_mapper.py` — maps EventSub chat notifications to `ChatMessage` entities.
 - Application service `application/services/chat_ingestion_service.py` — orchestrates ingestion, publishes to Redis/Postgres.
+- `scripts/preview_twitch_chat.py` — runs the ingestion service with an in-memory repository and shows live chat in a developer terminal.
 
 Definition of done: can connect to a Twitch channel (with provided credentials) and persist sample messages.
 

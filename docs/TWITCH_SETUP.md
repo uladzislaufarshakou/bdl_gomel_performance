@@ -10,28 +10,18 @@
 
 3. Use your Client ID for `TWITCH_CLIENT_ID`, the user access token for `TWITCH_OAUTH_TOKEN`, and the target channel's login for `TWITCH_CHANNEL`. Export them in the process environment or save them in an ignored local `.env` and use `uv run --env-file .env` to launch a local check. The app validates the token at startup and during long-running connections. Replace the configured token and restart the client when it expires or is revoked.
 
-## Live smoke test
+## Live terminal preview
 
-Run this from the project root and send a message in the configured channel.
+Save `TWITCH_CLIENT_ID` and `TWITCH_OAUTH_TOKEN` in your local `.env`. From the project root, run the preview with the login from a Twitch channel URL. The command argument selects the channel for this run.
 
 ```sh
-uv run --env-file .env python - <<'PY'
-import asyncio
-
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.infrastructure.twitch import TwitchClient, TwitchSettings
-
-
-async def main() -> None:
-    client = TwitchClient(TwitchSettings())
-
-    async def on_message(message: ChatMessage) -> None:
-        print(f"{message.streamer} / {message.author} / {message.message_id}")
-        await client.disconnect()
-
-    await asyncio.wait_for(client.run_forever(on_message), timeout=60)
-
-
-asyncio.run(main())
-PY
+uv run --env-file .env python scripts/preview_twitch_chat.py streamer_login
 ```
+
+Wait for `twitch_eventsub_subscribed`. New messages appear as they are sent. If the channel is quiet, send a message from Twitch and look for the matching line in your terminal. Press Ctrl+C to stop.
+
+```text
+[19:42:11] chat:streamer_login viewer_name: 'hello chat'
+```
+
+The path is Twitch EventSub → `TwitchClient` → `ChatIngestionService` → in-memory repository → terminal publish callback. This is a developer preview of raw chat. The application will use a Postgres repository for persistence and Redis to deliver chat to the web UI.
