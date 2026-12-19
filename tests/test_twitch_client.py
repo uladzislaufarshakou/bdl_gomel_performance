@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.infrastructure.twitch.twitch_auth import TwitchAuth
 from bdl_gomel_performance.infrastructure.twitch.twitch_client import TwitchClient
+from bdl_gomel_performance.infrastructure.twitch.twitch_settings import TwitchSettings
 
 
 class FakeReader:
@@ -40,13 +40,15 @@ class FakeWriter:
 
 
 @pytest.fixture
-def auth() -> TwitchAuth:
-    return TwitchAuth(client_id="cid", oauth_token="oauth:tok", nick="testbot")
-
-
-@pytest.fixture
-def client(auth: TwitchAuth) -> TwitchClient:
-    return TwitchClient(auth, channel="streamer1", port=6667)
+def client(monkeypatch: pytest.MonkeyPatch) -> TwitchClient:
+    """Build a client from dummy credentials and connection settings."""
+    monkeypatch.setenv("TWITCH_CLIENT_ID", "cid")
+    monkeypatch.setenv("TWITCH_OAUTH_TOKEN", "oauth:tok")
+    monkeypatch.setenv("TWITCH_NICK", "testbot")
+    monkeypatch.setenv("TWITCH_CHANNEL", "streamer1")
+    monkeypatch.setenv("TWITCH_HOST", "irc.local")
+    monkeypatch.setenv("TWITCH_PORT", "16667")
+    return TwitchClient(TwitchSettings())
 
 
 def test_defaults(client: TwitchClient) -> None:
@@ -56,23 +58,24 @@ def test_defaults(client: TwitchClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_connect_sends_auth_and_join(
-    client: TwitchClient, auth: TwitchAuth
-) -> None:
-    """connect opens a socket and sends PASS, NICK, USER, JOIN."""
+async def test_connect_sends_credentials_from_settings(client: TwitchClient) -> None:
+    """The client uses the configured endpoint and IRC credentials."""
     reader = FakeReader([])
     writer = FakeWriter()
     with patch(
         "bdl_gomel_performance.infrastructure.twitch.twitch_client.asyncio.open_connection",
         new=AsyncMock(return_value=(reader, writer)),
-    ):
+    ) as open_connection:
         await client.connect()
 
+    open_connection.assert_awaited_once_with("irc.local", 16667)
     assert client.is_connected is True
-    assert f"PASS {auth.oauth_token}\r\n" in writer.written
-    assert f"NICK {auth.nick}\r\n" in writer.written
-    assert f"USER {auth.nick} 0 * :{auth.nick}\r\n" in writer.written
-    assert "JOIN #streamer1\r\n" in writer.written
+    assert writer.written == [
+        "PASS oauth:tok\r\n",
+        "NICK testbot\r\n",
+        "USER testbot 0 * :testbot\r\n",
+        "JOIN #streamer1\r\n",
+    ]
 
 
 @pytest.mark.asyncio

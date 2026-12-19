@@ -36,7 +36,7 @@ Definition of done: domain package imports without infrastructure; `pytest` coll
 Deliverables:
 - `application/ports/client.py` — `IClient` interface for receiving chat messages from a configured channel.
 - `infrastructure/twitch/twitch_client.py` — async Twitch IRC client (`TwitchClient`), channel configuration, reconnection handling.
-- `infrastructure/twitch/twitch_auth.py` — `TwitchAuth` (Client ID + OAuth token handling; student registration guide in docs).
+- `infrastructure/twitch/twitch_settings.py` — `TwitchSettings` loads and validates the Client ID, OAuth token, and bot username with Pydantic Settings. See `.env.example` for the variable names. The student registration guide belongs in `docs/`.
 - `infrastructure/twitch/twitch_message_mapper.py` — maps raw IRC messages to `ChatMessage` entities.
 - Application service `application/services/chat_ingestion_service.py` — orchestrates ingestion, publishes to Redis/Postgres.
 

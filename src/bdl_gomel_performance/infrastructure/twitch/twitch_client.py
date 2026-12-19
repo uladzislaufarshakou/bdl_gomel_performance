@@ -2,20 +2,18 @@
 
 import asyncio
 from collections.abc import Awaitable, Callable
+from typing import ClassVar
 
 import structlog
 
 from bdl_gomel_performance.application.ports import IClient
 from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.infrastructure.twitch.twitch_auth import TwitchAuth
 from bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper import (
     TwitchMessageMapper,
 )
+from bdl_gomel_performance.infrastructure.twitch.twitch_settings import TwitchSettings
 
 logger = structlog.get_logger(__name__)
-
-_PING = "PING"
-_PONG = "PONG :tmi.twitch.tv"
 
 
 class TwitchClient(IClient):
@@ -27,27 +25,22 @@ class TwitchClient(IClient):
     on connection loss.
 
     Attributes:
-        auth: Twitch credentials used to authenticate the IRC connection.
+        settings: Twitch credentials and IRC connection configuration.
         channel: Twitch channel name to join (without the leading ``#``).
-        host: IRC server hostname.
-        port: IRC server port.
         reconnect_delay: Initial reconnection delay in seconds.
         max_reconnect_delay: Maximum reconnection delay in seconds.
     """
 
+    _PING: ClassVar[str] = "PING"
+    _PONG: ClassVar[str] = "PONG :tmi.twitch.tv"
+
     def __init__(
         self,
-        auth: TwitchAuth,
-        channel: str,
-        host: str = "irc.twitch.tv",
-        port: int = 6667,
+        settings: TwitchSettings,
         reconnect_delay: float = 5.0,
         max_reconnect_delay: float = 60.0,
     ) -> None:
-        self._auth = auth
-        self._channel = channel
-        self._host = host
-        self._port = port
+        self._settings = settings
         self._reconnect_delay = reconnect_delay
         self._max_reconnect_delay = max_reconnect_delay
         self._mapper = TwitchMessageMapper()
@@ -58,7 +51,7 @@ class TwitchClient(IClient):
     @property
     def channel(self) -> str:
         """Return the Twitch channel the client is configured to join."""
-        return self._channel
+        return self._settings.channel
 
     @property
     def is_connected(self) -> bool:
@@ -71,26 +64,27 @@ class TwitchClient(IClient):
         Raises:
             OSError: If the TCP connection cannot be established.
         """
+        settings = self._settings
         logger.info(
             "connecting_to_twitch",
-            host=self._host,
-            port=self._port,
-            channel=self._channel,
-            nick=self._auth.nick,
+            host=settings.host,
+            port=settings.port,
+            channel=self.channel,
+            nick=settings.nick,
         )
         self._reader, self._writer = await asyncio.open_connection(
-            self._host, self._port
+            settings.host, settings.port
         )
 
-        self._send_raw(f"PASS {self._auth.oauth_token}")
-        self._send_raw(f"NICK {self._auth.nick}")
-        self._send_raw(f"USER {self._auth.nick} 0 * :{self._auth.nick}")
-        self._send_raw(f"JOIN #{self._channel}")
+        self._send_raw(f"PASS {settings.oauth_token.get_secret_value()}")
+        self._send_raw(f"NICK {settings.nick}")
+        self._send_raw(f"USER {settings.nick} 0 * :{settings.nick}")
+        self._send_raw(f"JOIN #{self.channel}")
 
         logger.info(
             "connected_to_twitch",
-            channel=self._channel,
-            nick=self._auth.nick,
+            channel=self.channel,
+            nick=settings.nick,
         )
 
     def _send_raw(self, message: str) -> None:
@@ -119,16 +113,16 @@ class TwitchClient(IClient):
         while self._running:
             line = await self._reader.readline()
             if not line:
-                logger.warning("twitch_connection_closed", channel=self._channel)
+                logger.warning("twitch_connection_closed", channel=self.channel)
                 return
             decoded = line.decode("utf-8", errors="replace").strip()
             if not decoded:
                 continue
-            if decoded.startswith(_PING):
-                self._send_raw(_PONG)
-                logger.debug("replied_to_ping", channel=self._channel)
+            if decoded.startswith(self._PING):
+                self._send_raw(self._PONG)
+                logger.debug("replied_to_ping", channel=self.channel)
                 continue
-            message = self._mapper.map(decoded, self._channel)
+            message = self._mapper.map(decoded, self.channel)
             if message is not None:
                 await on_message(message)
 
@@ -152,19 +146,19 @@ class TwitchClient(IClient):
                 delay = self._reconnect_delay
                 await self._read_loop(on_message)
             except asyncio.CancelledError:
-                logger.info("twitch_client_cancelled", channel=self._channel)
+                logger.info("twitch_client_cancelled", channel=self.channel)
                 break
             except (OSError, ConnectionError) as exc:
                 logger.warning(
                     "twitch_connection_error",
-                    channel=self._channel,
+                    channel=self.channel,
                     error=str(exc),
                 )
             if not self._running:
                 break
             logger.info(
                 "reconnecting_to_twitch",
-                channel=self._channel,
+                channel=self.channel,
                 delay_seconds=delay,
             )
             await asyncio.sleep(delay)
@@ -178,8 +172,8 @@ class TwitchClient(IClient):
                 self._writer.close()
                 await self._writer.wait_closed()
             except OSError, ConnectionError:
-                logger.debug("twitch_close_error", channel=self._channel)
+                logger.debug("twitch_close_error", channel=self.channel)
             finally:
                 self._writer = None
                 self._reader = None
-        logger.info("disconnected_from_twitch", channel=self._channel)
+        logger.info("disconnected_from_twitch", channel=self.channel)
