@@ -4,7 +4,7 @@
 Big Data performance demo for university students showing 3 distinct Big Data usage cases. This repo implements **Usage Case 1: Twitch Chat Analyzer**; cases 2 and 3 are future phases.
 
 ## What the Twitch analyzer does
-1. Collects messages from the real-time Twitch chat of any selected streamer (Twitch IRC, async).
+1. Receives real-time chat for a selected Twitch channel through EventSub WebSockets.
 2. Shows the live chat in a FastAPI + Streamlit webapp (WebSocket for live feed, REST for history).
 3. Analyzes comments with AI: chat-audience toxicity level + main conversation topics.
 4. Masks offensive/bad words before anything is rendered to students (strongest approach: per-language regex lists for EN/RU/PL/UKR that also catch ASCII pastes such as `boobs`, plus an AI-based fallback).
@@ -18,7 +18,7 @@ Python 3.14, uv, Ruff, FastAPI, Pydantic, pydantic-settings, Dishka (DI), Stream
 
 ## Architecture (Clean Architecture + OOP)
 - `domain/` — entities, value objects, repository and service interfaces (no infrastructure).
-- `infrastructure/` — Twitch IRC client, Postgres repository, LLM providers, bad-word maskers.
+- `infrastructure/` — Twitch EventSub client, Postgres repository, LLM providers, bad-word maskers.
 - `application/` — use-case services (ingestion, analysis) and ports such as `IClient` in `application/ports/client.py`.
 - `presentation/` — FastAPI routers/WebSocket, Streamlit UI.
 - ~1 class per file; dependency injection via Dishka.

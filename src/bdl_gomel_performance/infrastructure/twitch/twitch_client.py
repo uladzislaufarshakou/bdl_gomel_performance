@@ -1,13 +1,22 @@
-"""Async Twitch IRC client for real-time chat collection."""
+"""Receive Twitch chat through EventSub WebSockets."""
 
 import asyncio
+from collections import OrderedDict
 from collections.abc import Awaitable, Callable
-from typing import ClassVar
+from typing import Any, ClassVar
 
 import structlog
+from aiohttp import (
+    ClientError,
+    ClientSession,
+    ClientTimeout,
+    ClientWebSocketResponse,
+    WSMsgType,
+)
 
 from bdl_gomel_performance.application.ports import IClient
 from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
+from bdl_gomel_performance.infrastructure.twitch.twitch_api import TwitchApi
 from bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper import (
     TwitchMessageMapper,
 )
@@ -15,24 +24,16 @@ from bdl_gomel_performance.infrastructure.twitch.twitch_settings import TwitchSe
 
 logger = structlog.get_logger(__name__)
 
+type MessageHandler = Callable[[ChatMessage], Awaitable[None]]
+
 
 class TwitchClient(IClient):
-    """Async Twitch IRC client with channel configuration and reconnection.
+    """Subscribe to a Twitch channel's chat as an authenticated user."""
 
-    Connects to Twitch IRC (``irc.twitch.tv``), authenticates with a bot
-    OAuth token, joins a channel, and dispatches received chat messages to
-    a caller-supplied callback. Implements exponential backoff reconnection
-    on connection loss.
-
-    Attributes:
-        settings: Twitch credentials and IRC connection configuration.
-        channel: Twitch channel name to join (without the leading ``#``).
-        reconnect_delay: Initial reconnection delay in seconds.
-        max_reconnect_delay: Maximum reconnection delay in seconds.
-    """
-
-    _PING: ClassVar[str] = "PING"
-    _PONG: ClassVar[str] = "PONG :tmi.twitch.tv"
+    _EVENTSUB_URL: ClassVar[str] = "wss://eventsub.wss.twitch.tv/ws"
+    _CONNECT_TIMEOUT: ClassVar[float] = 10.0
+    _TOKEN_VALIDATION_INTERVAL: ClassVar[float] = 3600.0
+    _RECENT_EVENT_LIMIT: ClassVar[int] = 4096
 
     def __init__(
         self,
@@ -40,140 +41,248 @@ class TwitchClient(IClient):
         reconnect_delay: float = 5.0,
         max_reconnect_delay: float = 60.0,
     ) -> None:
+        """Configure the client and its retry timing.
+
+        Args:
+            settings: Twitch credentials and target channel.
+            reconnect_delay: Initial retry delay in seconds.
+            max_reconnect_delay: Maximum retry delay in seconds.
+        """
         self._settings = settings
+        self._api = TwitchApi(settings)
+        self._mapper = TwitchMessageMapper()
         self._reconnect_delay = reconnect_delay
         self._max_reconnect_delay = max_reconnect_delay
-        self._mapper = TwitchMessageMapper()
-        self._reader: asyncio.StreamReader | None = None
-        self._writer: asyncio.StreamWriter | None = None
+        self._connection_lock = asyncio.Lock()
+        self._stopped = asyncio.Event()
         self._running = False
+        self._session: ClientSession | None = None
+        self._socket: ClientWebSocketResponse | None = None
+        self._keepalive_seconds: float = 0.0
+        self._validate_at: float = 0.0
+        self._seen_events: OrderedDict[str, None] = OrderedDict()
 
     @property
     def channel(self) -> str:
-        """Return the Twitch channel the client is configured to join."""
+        """Return the Twitch channel login to follow."""
         return self._settings.channel
 
     @property
     def is_connected(self) -> bool:
-        """Return whether the client is currently connected to Twitch IRC."""
-        return self._reader is not None and self._writer is not None
+        """Return whether the subscribed WebSocket is open."""
+        return self._socket is not None and not self._socket.closed
 
     async def connect(self) -> None:
-        """Connect to Twitch IRC, authenticate, and join the configured channel.
-
-        Raises:
-            OSError: If the TCP connection cannot be established.
-        """
-        settings = self._settings
-        logger.info(
-            "connecting_to_twitch",
-            host=settings.host,
-            port=settings.port,
-            channel=self.channel,
-            nick=settings.nick,
-        )
-        self._reader, self._writer = await asyncio.open_connection(
-            settings.host, settings.port
-        )
-
-        self._send_raw(f"PASS {settings.oauth_token.get_secret_value()}")
-        self._send_raw(f"NICK {settings.nick}")
-        self._send_raw(f"USER {settings.nick} 0 * :{settings.nick}")
-        self._send_raw(f"JOIN #{self.channel}")
-
-        logger.info(
-            "connected_to_twitch",
-            channel=self.channel,
-            nick=settings.nick,
-        )
-
-    def _send_raw(self, message: str) -> None:
-        """Write a raw line to the IRC socket.
-
-        Args:
-            message: IRC command line to send (without trailing CRLF).
-
-        Raises:
-            RuntimeError: If the client is not connected.
-        """
-        if self._writer is None:
-            msg = "TwitchClient is not connected"
-            raise RuntimeError(msg)
-        self._writer.write((message + "\r\n").encode("utf-8"))
-
-    async def _read_loop(
-        self, on_message: Callable[[ChatMessage], Awaitable[None]]
-    ) -> None:
-        """Read IRC lines, answer pings, and dispatch chat messages.
-
-        Args:
-            on_message: Async callback invoked with each chat message.
-        """
-        assert self._reader is not None
-        while self._running:
-            line = await self._reader.readline()
-            if not line:
-                logger.warning("twitch_connection_closed", channel=self.channel)
+        """Validate the user token, connect, and subscribe to the channel."""
+        async with self._connection_lock:
+            if self.is_connected:
                 return
-            decoded = line.decode("utf-8", errors="replace").strip()
-            if not decoded:
-                continue
-            if decoded.startswith(self._PING):
-                self._send_raw(self._PONG)
-                logger.debug("replied_to_ping", channel=self.channel)
-                continue
-            message = self._mapper.map(decoded, self.channel)
-            if message is not None:
-                await on_message(message)
+            await self._close_connection()
 
-    async def run_forever(
-        self, on_message: Callable[[ChatMessage], Awaitable[None]]
-    ) -> None:
-        """Run the client indefinitely with exponential backoff reconnection.
-
-        Connects, reads messages, and automatically reconnects with
-        increasing delay on connection loss until :meth:`disconnect` is
-        called.
-
-        Args:
-            on_message: Async callback invoked with each chat message.
-        """
-        self._running = True
-        delay = self._reconnect_delay
-        while self._running:
+            session = ClientSession(timeout=ClientTimeout(total=self._CONNECT_TIMEOUT))
             try:
-                await self.connect()
-                delay = self._reconnect_delay
-                await self._read_loop(on_message)
-            except asyncio.CancelledError:
-                logger.info("twitch_client_cancelled", channel=self.channel)
-                break
-            except (OSError, ConnectionError) as exc:
-                logger.warning(
-                    "twitch_connection_error",
-                    channel=self.channel,
-                    error=str(exc),
+                user_id = await self._api.validate_user(session)
+                self._validate_at = (
+                    asyncio.get_running_loop().time() + self._TOKEN_VALIDATION_INTERVAL
                 )
-            if not self._running:
-                break
-            logger.info(
-                "reconnecting_to_twitch",
-                channel=self.channel,
-                delay_seconds=delay,
-            )
-            await asyncio.sleep(delay)
-            delay = min(delay * 2, self._max_reconnect_delay)
+                channel_id = await self._api.resolve_channel(session, self.channel)
+                socket, session_id, keepalive = await self._open_socket(
+                    session, self._EVENTSUB_URL
+                )
+                await self._api.subscribe_to_chat(
+                    session, session_id, user_id, channel_id
+                )
+            except BaseException:
+                await session.close()
+                raise
+
+            self._session = session
+            self._socket = socket
+            self._keepalive_seconds = keepalive
+            logger.info("twitch_eventsub_subscribed", channel=self.channel)
 
     async def disconnect(self) -> None:
-        """Close the IRC connection and stop the reconnection loop."""
-        self._running = False
-        if self._writer is not None:
+        """Stop the reconnect loop and close the EventSub connection."""
+        self._stopped.set()
+        async with self._connection_lock:
+            await self._close_connection()
+
+    async def run_forever(self, on_message: MessageHandler) -> None:
+        """Receive chat events and resubscribe after network interruptions.
+
+        Args:
+            on_message: Async callback invoked with each chat message.
+
+        Raises:
+            RuntimeError: If the client is already running.
+        """
+        if self._running:
+            msg = "TwitchClient is already running"
+            raise RuntimeError(msg)
+
+        self._running = True
+        self._stopped.clear()
+        delay = self._reconnect_delay
+        try:
+            while not self._stopped.is_set():
+                try:
+                    await self.connect()
+                except (ClientError, ConnectionError, TimeoutError) as exc:
+                    logger.warning(
+                        "twitch_eventsub_connect_failed", error_type=type(exc).__name__
+                    )
+                else:
+                    delay = self._reconnect_delay
+                    await self._read_loop(on_message)
+                    await self._close_connection()
+
+                if not self._stopped.is_set():
+                    logger.info(
+                        "twitch_eventsub_reconnecting",
+                        channel=self.channel,
+                        delay_seconds=delay,
+                    )
+                    try:
+                        await asyncio.wait_for(self._stopped.wait(), timeout=delay)
+                    except TimeoutError:
+                        delay = min(delay * 2, self._max_reconnect_delay)
+        finally:
             try:
-                self._writer.close()
-                await self._writer.wait_closed()
-            except OSError, ConnectionError:
-                logger.debug("twitch_close_error", channel=self.channel)
+                await self.disconnect()
             finally:
-                self._writer = None
-                self._reader = None
-        logger.info("disconnected_from_twitch", channel=self.channel)
+                self._running = False
+
+    async def _open_socket(
+        self, session: ClientSession, url: str
+    ) -> tuple[ClientWebSocketResponse, str, float]:
+        """Open an EventSub socket and read its welcome message."""
+        socket = await session.ws_connect(url)
+        try:
+            async with asyncio.timeout(self._CONNECT_TIMEOUT):
+                frame = await self._receive(socket)
+            if frame is None or frame["metadata"]["message_type"] != "session_welcome":
+                msg = "Twitch EventSub closed before sending a welcome message"
+                raise ConnectionError(msg)
+            welcome = frame["payload"]["session"]
+            return socket, welcome["id"], welcome["keepalive_timeout_seconds"]
+        except BaseException:
+            await socket.close()
+            raise
+
+    async def _read_loop(self, on_message: MessageHandler) -> None:
+        """Read notifications and enforce Twitch's keepalive and token deadlines."""
+        session = self._session
+        if session is None:
+            return
+
+        loop = asyncio.get_running_loop()
+        keepalive_at = loop.time() + self._keepalive_seconds
+        while not self._stopped.is_set() and (socket := self._socket) is not None:
+            now = loop.time()
+            if now >= keepalive_at:
+                logger.warning(
+                    "twitch_eventsub_keepalive_timeout", channel=self.channel
+                )
+                return
+            if now >= self._validate_at:
+                try:
+                    await self._api.validate_user(session)
+                except ClientError, ConnectionError, TimeoutError:
+                    return
+                self._validate_at = loop.time() + self._TOKEN_VALIDATION_INTERVAL
+
+            try:
+                async with asyncio.timeout_at(min(keepalive_at, self._validate_at)):
+                    frame = await self._receive(socket)
+            except TimeoutError:
+                continue
+            if frame is None:
+                return
+
+            kind = frame["metadata"]["message_type"]
+            if kind == "session_reconnect":
+                url = frame["payload"]["session"]["reconnect_url"]
+                await self._handoff(session, socket, url, on_message)
+                if self._socket is socket:
+                    return
+                keepalive_at = loop.time() + self._keepalive_seconds
+            else:
+                if kind in ("notification", "session_keepalive"):
+                    keepalive_at = loop.time() + self._keepalive_seconds
+                await self._dispatch(frame, on_message)
+
+    async def _handoff(
+        self,
+        session: ClientSession,
+        previous: ClientWebSocketResponse,
+        url: str,
+        on_message: MessageHandler,
+    ) -> None:
+        """Continue reading the old socket until Twitch moves its subscription."""
+
+        async def open_replacement() -> None:
+            try:
+                socket, _, keepalive = await self._open_socket(session, url)
+                if self._stopped.is_set():
+                    await socket.close()
+                    return
+                self._socket = socket
+                self._keepalive_seconds = keepalive
+            except (ClientError, ConnectionError, TimeoutError) as exc:
+                logger.warning(
+                    "twitch_eventsub_handoff_failed", error_type=type(exc).__name__
+                )
+            finally:
+                await previous.close()
+
+        async with asyncio.TaskGroup() as group:
+            group.create_task(open_replacement())
+            while (
+                not self._stopped.is_set()
+                and (frame := await self._receive(previous)) is not None
+            ):
+                await self._dispatch(frame, on_message)
+
+    @staticmethod
+    async def _receive(socket: ClientWebSocketResponse) -> dict[str, Any] | None:
+        """Read an EventSub JSON frame, or return None for a closed socket."""
+        message = await socket.receive()
+        if message.type == WSMsgType.TEXT:
+            return message.json()
+        return None
+
+    async def _dispatch(
+        self, frame: dict[str, Any], on_message: MessageHandler
+    ) -> None:
+        """Dispatch a chat notification once and surface subscription revocations."""
+        metadata = frame["metadata"]
+        if metadata["message_type"] == "revocation":
+            status = frame["payload"]["subscription"]["status"]
+            msg = f"Twitch revoked the chat subscription: {status}"
+            raise RuntimeError(msg)
+
+        if metadata["message_type"] != "notification":
+            return
+
+        event_id = metadata["message_id"]
+        if event_id in self._seen_events:
+            return
+        message = self._mapper.map(frame)
+        if message is None:
+            return
+
+        await on_message(message)
+        self._seen_events[event_id] = None
+        if len(self._seen_events) > self._RECENT_EVENT_LIMIT:
+            self._seen_events.popitem(last=False)
+
+    async def _close_connection(self) -> None:
+        """Release the active WebSocket and its HTTP session."""
+        socket, self._socket = self._socket, None
+        session, self._session = self._session, None
+        try:
+            if socket is not None:
+                await socket.close()
+        finally:
+            if session is not None:
+                await session.close()

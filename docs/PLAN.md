@@ -6,7 +6,7 @@ Trunk = `master`. Work is done on `feature/...`, `fix/...`, or `docs/...` branch
 **Goal:** Make the repo buildable, testable, and lintable; set up the docs skeleton.
 
 Deliverables:
-- `pyproject.toml`: project metadata, runtime dependencies (fastapi, pydantic, pydantic-settings, asyncpg, sqlalchemy[asyncio], dishka, streamlit, twitchio/irc, structlog, pandas, etc.), dev dependencies (ruff, pytest, pytest-asyncio, pytest-cov).
+- `pyproject.toml`: project metadata, runtime dependencies (fastapi, pydantic, pydantic-settings, asyncpg, sqlalchemy[asyncio], dishka, streamlit, aiohttp, structlog, pandas, etc.), dev dependencies (ruff, pytest, pytest-asyncio, pytest-cov).
 - `.env.example` with all required variables (Twitch Client ID/OAuth, OpenAI key, Nvidia Nemotron key, OpenAI-compatible endpoint URL, Postgres/Redis DSNs).
 - `docker-compose.yml`: base services — Postgres, Redis, API (FastAPI), worker, web (Streamlit). Airflow service added in Phase 6 if 3.14-compatible.
 - Dockerfiles for `api`, `worker`, `web` (Python 3.14).
@@ -35,9 +35,10 @@ Definition of done: domain package imports without infrastructure; `pytest` coll
 
 Deliverables:
 - `application/ports/client.py` — `IClient` interface for receiving chat messages from a configured channel.
-- `infrastructure/twitch/twitch_client.py` — async Twitch IRC client (`TwitchClient`), channel configuration, reconnection handling.
-- `infrastructure/twitch/twitch_settings.py` — `TwitchSettings` loads and validates the Client ID, OAuth token, and bot username with Pydantic Settings. See `.env.example` for the variable names. The student registration guide belongs in `docs/`.
-- `infrastructure/twitch/twitch_message_mapper.py` — maps raw IRC messages to `ChatMessage` entities.
+- `infrastructure/twitch/twitch_client.py` — receives Twitch chat over EventSub WebSockets and handles reconnection.
+- `infrastructure/twitch/twitch_api.py` — validates the user token, resolves the channel login, and creates the EventSub subscription.
+- `infrastructure/twitch/twitch_settings.py` — loads the Client ID, user token, and channel login with Pydantic Settings. See the [Twitch setup guide](TWITCH_SETUP.md).
+- `infrastructure/twitch/twitch_message_mapper.py` — maps EventSub chat notifications to `ChatMessage` entities.
 - Application service `application/services/chat_ingestion_service.py` — orchestrates ingestion, publishes to Redis/Postgres.
 
 Definition of done: can connect to a Twitch channel (with provided credentials) and persist sample messages.

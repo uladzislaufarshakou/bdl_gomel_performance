@@ -22,7 +22,7 @@ Mandatory conventions. Read before writing or modifying code.
 ## Commit messages
 - Imperative style, 1–3 sentences.
 - Start with a capital letter, end with a period.
-- Example: `Add async Twitch IRC client with reconnection handling.` (not "Added ...")
+- Example: `Add Twitch EventSub client with reconnection handling.`
 
 ## Git flow
 - Trunk = `master`.

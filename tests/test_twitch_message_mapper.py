@@ -1,57 +1,58 @@
-"""Tests for :mod:`bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper`."""
+"""Tests for converting Twitch EventSub events into domain messages."""
 
 from datetime import UTC, datetime
+from typing import Any
 
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
+import pytest
+
 from bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper import (
     TwitchMessageMapper,
 )
 
-_PRIVMSG_WITH_TAGS = (
-    "@badges=subscriber/1;color=#FF0000;display-name=CoolUser;emotes=;"
-    "mod=0;subscriber=1;tmi-sent-ts=1699000000000;turbo=0;user-id=123;"
-    "user-type= :cooluser!cooluser@cooluser.tmi.twitch.tv PRIVMSG #streamer1 :hello world"
-)
 
-_PRIVMSG_NO_TAGS = (
-    ":cooluser!cooluser@cooluser.tmi.twitch.tv PRIVMSG #streamer1 :hello world"
-)
-
-
-def test_map_privmsg_with_tags() -> None:
-    """A tagged PRIVMSG is mapped to a ChatMessage with author, content, and sent time."""
-    mapper = TwitchMessageMapper()
-    message = mapper.map(_PRIVMSG_WITH_TAGS, "streamer1")
-
-    assert isinstance(message, ChatMessage)
-    assert message.streamer == "streamer1"
-    assert message.author == "cooluser"
-    assert message.content == "hello world"
-    assert message.sent_at == datetime.fromtimestamp(1699000000.0, tz=UTC)
+@pytest.fixture
+def notification() -> dict[str, Any]:
+    """Return a representative EventSub chat notification."""
+    return {
+        "metadata": {
+            "subscription_type": "channel.chat.message",
+            "message_timestamp": "2025-01-02T03:04:05.123456789Z",
+        },
+        "payload": {
+            "event": {
+                "broadcaster_user_login": "streamer",
+                "chatter_user_login": "viewer",
+                "message": {"text": "hello"},
+            }
+        },
+    }
 
 
-def test_map_privmsg_without_tags_falls_back_to_now() -> None:
-    """A PRIVMSG without tmi-sent-ts uses the current time as sent_at."""
-    mapper = TwitchMessageMapper()
-    before = datetime.now(tz=UTC)
-    message = mapper.map(_PRIVMSG_NO_TAGS, "streamer1")
-    after = datetime.now(tz=UTC)
-
+def test_maps_chat_notification(notification: dict[str, Any]) -> None:
+    """Map chat text, channel login, author login, and the EventSub timestamp."""
+    message = TwitchMessageMapper().map(notification)
     assert message is not None
-    assert message.author == "cooluser"
-    assert message.content == "hello world"
-    assert before <= message.sent_at <= after
+    assert (message.streamer, message.author, message.content) == (
+        "streamer",
+        "viewer",
+        "hello",
+    )
+    assert message.sent_at == datetime(2025, 1, 2, 3, 4, 5, 123456, tzinfo=UTC)
 
 
-def test_map_non_privmsg_returns_none() -> None:
-    """Non-PRIVMSG lines (e.g. PING) map to None."""
-    mapper = TwitchMessageMapper()
-    assert mapper.map("PING :tmi.twitch.tv", "streamer1") is None
-    assert mapper.map(":tmi.twitch.tv 001 mybot :Welcome", "streamer1") is None
+def test_skips_other_notification_types(notification: dict[str, Any]) -> None:
+    """Ignore notifications for other subscriptions."""
+    notification["metadata"]["subscription_type"] = "channel.follow"
+    assert TwitchMessageMapper().map(notification) is None
 
 
-def test_map_unparseable_privmsg_returns_none() -> None:
-    """A malformed PRIVMSG maps to None."""
-    mapper = TwitchMessageMapper()
-    assert mapper.map("PRIVMSG #streamer1", "streamer1") is None
-    assert mapper.map(":nick PRIVMSG #streamer1", "streamer1") is None
+def test_skips_malformed_notification(notification: dict[str, Any]) -> None:
+    """Ignore data missing a required event field."""
+    del notification["payload"]["event"]["message"]
+    assert TwitchMessageMapper().map(notification) is None
+
+
+def test_skips_empty_chat_message(notification: dict[str, Any]) -> None:
+    """Ignore events that carry no chat text."""
+    notification["payload"]["event"]["message"]["text"] = ""
+    assert TwitchMessageMapper().map(notification) is None
