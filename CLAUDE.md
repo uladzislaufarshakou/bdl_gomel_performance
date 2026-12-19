@@ -14,6 +14,7 @@ Python 3.14, uv, Ruff, FastAPI, Pydantic, pydantic-settings, Dishka, Streamlit, 
 Read `/ai/main/RULES.md` before writing code:
 - No `from __future__ import annotations`
 - Clean Architecture + OOP, ~1 class per file, Dishka DI
+- `I` prefix on interface classes, snake_case base name for modules (`IClient` in `client.py`)
 - Google-format docstrings, type hints everywhere
 - Commit messages: imperative, 1–3 sentences, capitalized, ending with period
 - Trunk = `master`, `feature/...` branches → PR + squash merge
