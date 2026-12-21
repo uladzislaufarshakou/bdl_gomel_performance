@@ -1,7 +1,7 @@
-"""Twitch EventSub ingestion infrastructure.
+"""Twitch guest IRC ingestion infrastructure.
 
 Provides :class:`TwitchClient`, :class:`TwitchMessageMapper`,
-and :class:`TwitchSettings` for collecting real-time chat from any Twitch
+and :class:`TwitchSettings` for collecting real-time chat from a public Twitch
 channel.
 """
 

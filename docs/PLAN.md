@@ -7,7 +7,7 @@ Trunk = `master`. Work is done on `feature/...`, `fix/...`, or `docs/...` branch
 
 Deliverables:
 - `pyproject.toml`: project metadata, runtime dependencies (fastapi, pydantic, pydantic-settings, asyncpg, sqlalchemy[asyncio], dishka, streamlit, aiohttp, structlog, pandas, etc.), dev dependencies (ruff, pytest, pytest-asyncio, pytest-cov).
-- `.env.example` with all required variables (Twitch Client ID/OAuth, OpenAI key, Nvidia Nemotron key, OpenAI-compatible endpoint URL, Postgres/Redis DSNs).
+- `.env.example` with settings for the Twitch channel, LLM providers, and Postgres/Redis.
 - `docker-compose.yml`: base services — Postgres, Redis, API (FastAPI), worker, web (Streamlit). Airflow service added in Phase 6 if 3.14-compatible.
 - Dockerfiles for `api`, `worker`, `web` (Python 3.14).
 - Logging setup: `structlog` JSON logging to stdout for all services.
@@ -35,14 +35,13 @@ Definition of done: domain package imports without infrastructure; `pytest` coll
 
 Deliverables:
 - `application/ports/client.py` — `IClient` interface for receiving chat messages from a configured channel.
-- `infrastructure/twitch/twitch_client.py` — receives Twitch chat over EventSub WebSockets and handles reconnection.
-- `infrastructure/twitch/twitch_api.py` — validates the user token, resolves the channel login, and creates the EventSub subscription.
-- `infrastructure/twitch/twitch_settings.py` — loads the Client ID, user token, and channel login with Pydantic Settings. See the [Twitch setup guide](TWITCH_SETUP.md).
-- `infrastructure/twitch/twitch_message_mapper.py` — maps EventSub chat notifications to `ChatMessage` entities.
+- `infrastructure/twitch/twitch_client.py` — joins public Twitch chat as an IRC guest over a secure WebSocket and handles reconnection.
+- `infrastructure/twitch/twitch_settings.py` — loads the channel login with Pydantic Settings. See the [Twitch preview guide](TWITCH_SETUP.md).
+- `infrastructure/twitch/twitch_message_mapper.py` — maps IRC chat messages to `ChatMessage` entities.
 - Application service `application/services/chat_ingestion_service.py` — orchestrates ingestion, publishes to Redis/Postgres.
 - `scripts/preview_twitch_chat.py` — runs the ingestion service with an in-memory repository and shows live chat in a developer terminal.
 
-Definition of done: can connect to a Twitch channel (with provided credentials) and persist sample messages.
+Definition of done: can join a public Twitch chat as a guest and persist sample messages.
 
 ## Phase 3 — Storage layer
 **Goal:** Persist messages and analysis results in Postgres.
@@ -115,7 +114,7 @@ Definition of done: graph artifact present under `/ai/main/`; `AGENTS.md` still 
 **Goal:** Human-readable docs for students and presenters (after approval of each phase).
 
 Deliverables (in `/docs/`, per feature branch after review+test+approve):
-- Setup guide (clone, `.env`, Twitch credentials registration, `docker compose up`).
+- Setup guide (clone, `.env`, choose a Twitch channel, `docker compose up`).
 - Architecture overview.
 - How to run the demo / presentation script.
 - Troubleshooting.

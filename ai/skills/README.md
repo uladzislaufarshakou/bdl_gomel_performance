@@ -2,7 +2,7 @@
 
 This directory stores skills (custom instructions/tooling guidance) for AI agents working on this project.
 
-Add skill files here as needed. Each skill should be a self-contained `.md` file describing a capability, convention, or procedure relevant to this codebase (e.g. "Twitch EventSub client skill", "Dishka provider skill", "Streamlit UI skill").
+Add skill files here as needed. Each skill should be a self-contained `.md` file describing a capability, convention, or procedure relevant to this codebase (e.g. "Twitch IRC client skill", "Dishka provider skill", "Streamlit UI skill").
 
 The root `AGENTS.md` points to `/ai/main/` for project description and rules; `/ai/skills/` holds the skills inventory.
 

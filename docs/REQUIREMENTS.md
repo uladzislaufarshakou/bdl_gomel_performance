@@ -11,8 +11,8 @@ Collect messages from the real-time Twitch chat of any selected streamer, show t
 
 | ID | Requirement |
 |----|-------------|
-| FR-01 | **Async Twitch ingestion.** Receive live messages for a configurable Twitch channel using the `channel.chat.message` EventSub WebSocket subscription. Support changing the channel from the UI. |
-| FR-02 | **Twitch authentication.** Use a Twitch Client ID and a regular user's access token with `user:read:chat`. Load credentials through `pydantic-settings`. Document student-facing setup steps. |
+| FR-01 | **Async Twitch ingestion.** Receive live messages for a configurable public Twitch channel over a secure IRC WebSocket. Support changing the channel from the UI. |
+| FR-02 | **Guest chat access.** Read public chat using a guest IRC session. Load the channel login through `pydantic-settings`. |
 | FR-03 | **Configurable live chat UI.** Streamlet frontend lets the user enter any online streamer nickname or stream link from the UI; the system adapts and starts tracking that streamer's chat dynamically. Real-time messages are pushed via WebSocket; history is available via REST. |
 | FR-04 | **Toxicity analysis.** AI analyzes chat comments and computes the toxicity level of the chat audience (aggregate score over time, per-message labels). |
 | FR-05 | **Topic extraction.** AI defines the main topics of the chat conversation (keywords / topic clusters) and exposes them for visualization. |

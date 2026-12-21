@@ -17,7 +17,7 @@ Trigger the development of any feature — whether it is the next planned item f
 6. **Validate before review.** Run `uv sync`, `ruff check`, `ruff format --check`, `pytest`, `docker compose config`, and `docker compose build`. All must pass before proceeding.
 
 Note: `docker compose up` app containers error in Phase 0 (entrypoints are Phase 5). `docker compose up` without errors is Phase 5 validation.
-7. **Commit.** Commit on the feature branch with an imperative message in 1–3 sentences. Capitalize the first word and end with a period. Example `Add Twitch EventSub client with reconnection handling.`
+7. **Commit.** Commit on the feature branch with an imperative message in 1–3 sentences. Capitalize the first word and end with a period. Example `Add Twitch IRC client with reconnection handling.`
 8. **Push & PR.** Push the branch and open a PR against `master` using `gh pr create`. Request review.
 8. **After approval + squash merge into master.** The work is done.
 9. **At the very end: refresh the graph.** Run **graphify** on the updated code and store the graph artifact under `/ai/main/`. Refresh `/ai/main/PROJECT.md` and `/ai/main/RULES.md` if conventions changed. This is the final step of every developed feature.

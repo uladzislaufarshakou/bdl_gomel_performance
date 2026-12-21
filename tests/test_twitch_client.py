@@ -1,10 +1,11 @@
-"""Integration tests for the Twitch EventSub client using a loopback server."""
+"""Loopback integration tests for the Twitch guest IRC client."""
 
 import asyncio
+import re
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from typing import Any
 from unittest.mock import AsyncMock, MagicMock
+from uuid import uuid4
 
 import pytest
 from aiohttp import web
@@ -19,136 +20,78 @@ from bdl_gomel_performance.domain.repositories.chat_message_repository import (
     ChatMessageRepository,
 )
 from bdl_gomel_performance.infrastructure.twitch import TwitchClient, TwitchSettings
-from bdl_gomel_performance.infrastructure.twitch.twitch_api import TwitchApi
 
 
-class TwitchServer:
-    """Provide Twitch token validation, Helix, and EventSub on a local socket."""
+class TwitchIrcServer:
+    """Serve the IRC handshake and chat over a real local WebSocket."""
 
     def __init__(self) -> None:
-        self.validation_status = 200
-        self.token_details: dict[str, Any] = {
-            "user_id": "111",
-            "client_id": "test-client",
-            "scopes": ["user:read:chat"],
-        }
-        self.channel_results = [{"id": "222"}]
-        self.keepalive_seconds = 10.0
-        self.sockets: asyncio.Queue[web.WebSocketResponse] = asyncio.Queue()
-        self.closed: asyncio.Queue[web.WebSocketResponse] = asyncio.Queue()
-        self.subscribed: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
-        self.headers: list[tuple[str, str, str]] = []
-        self.logins: list[str] = []
-        self.subscription_statuses: asyncio.Queue[int] = asyncio.Queue()
-        self.app = web.Application()
-        self.app.add_routes(
-            [
-                web.get("/oauth2/validate", self.validate),
-                web.get("/helix/users", self.users),
-                web.post("/helix/eventsub/subscriptions", self.subscribe),
-                web.get("/ws", self.websocket),
-                web.get("/migrate", self.websocket),
-            ]
+        self.headers: list[tuple[str | None, str | None, str | None]] = []
+        self.connections: asyncio.Queue[tuple[web.WebSocketResponse, list[str]]] = (
+            asyncio.Queue()
         )
-        self.server = TestServer(self.app)
-        self.connections = 0
+        self.pongs: asyncio.Queue[str] = asyncio.Queue()
+        self.first_message: str | None = None
+        self.refuse_join = False
+        self.silent_joins = 0
 
-    async def validate(self, request: web.Request) -> web.Response:
-        """Return the configured user token validation response."""
-        self._record_credentials(request)
-        return web.json_response(self.token_details, status=self.validation_status)
-
-    async def users(self, request: web.Request) -> web.Response:
-        """Return the configured channel ID."""
-        self._record_credentials(request)
-        self.logins.append(request.query["login"])
-        return web.json_response({"data": self.channel_results})
-
-    async def subscribe(self, request: web.Request) -> web.Response:
-        """Capture a subscription request and return its configured status."""
-        self._record_credentials(request)
-        self.subscribed.put_nowait(await request.json())
-        status = (
-            202
-            if self.subscription_statuses.empty()
-            else self.subscription_statuses.get_nowait()
-        )
-        return web.json_response({}, status=status)
+        app = web.Application()
+        app.router.add_get("/chat", self.websocket)
+        self.server = TestServer(app)
 
     async def websocket(self, request: web.Request) -> web.WebSocketResponse:
-        """Open an EventSub socket and defer migrated welcomes to the test."""
-        self.connections += 1
-        socket = web.WebSocketResponse()
-        await socket.prepare(request)
-        if request.path == "/ws":
-            await socket.send_json(
-                welcome(str(self.connections), self.keepalive_seconds)
-            )
-        self.sockets.put_nowait(socket)
-        async for _ in socket:
-            pass
-        self.closed.put_nowait(socket)
-        return socket
-
-    def _record_credentials(self, request: web.Request) -> None:
+        """Accept each guest and capture their commands."""
         self.headers.append(
             (
-                request.path,
-                request.headers["Authorization"],
-                request.headers["Client-Id"],
+                request.headers.get("Authorization"),
+                request.headers.get("Client-Id"),
+                request.headers.get("Cookie"),
             )
         )
+        socket = web.WebSocketResponse()
+        await socket.prepare(request)
+        commands: list[str] = []
+        nickname = ""
+        async for message in socket:
+            line = message.data.removesuffix("\r\n")
+            commands.append(line)
+            if line.startswith("NICK "):
+                nickname = line.removeprefix("NICK ")
+            elif line.startswith("JOIN "):
+                channel = line.removeprefix("JOIN ")
+                self.connections.put_nowait((socket, commands))
+                if self.silent_joins:
+                    self.silent_joins -= 1
+                    continue
+                if self.refuse_join:
+                    await socket.send_str(
+                        f":tmi.twitch.tv NOTICE {channel} :Unavailable\r\n"
+                    )
+                    continue
+                welcome = (
+                    f":tmi.twitch.tv 366 {nickname} {channel} :End of /NAMES list\r\n"
+                )
+                await socket.send_str(welcome + (self.first_message or ""))
+            elif line.startswith("PONG "):
+                self.pongs.put_nowait(line)
+        return socket
 
 
-def event(kind: str, payload: dict[str, Any]) -> dict[str, Any]:
-    """Build a Twitch EventSub envelope for a control message."""
-    return {"metadata": {"message_type": kind}, "payload": payload}
-
-
-def welcome(session_id: str, keepalive_seconds: float = 10.0) -> dict[str, Any]:
-    """Build the frame that welcomes a WebSocket session."""
-    return event(
-        "session_welcome",
-        {"session": {"id": session_id, "keepalive_timeout_seconds": keepalive_seconds}},
+def chat(text: str, channel: str = "streamer") -> str:
+    """Build a chat line with a Twitch message ID."""
+    return (
+        f"@id={uuid4()};tmi-sent-ts=1735787045123 "
+        f":viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #{channel} :{text}\r\n"
     )
-
-
-def chat(event_id: str, text: str) -> dict[str, Any]:
-    """Build a chat notification with a stable delivery ID."""
-    frame = event(
-        "notification",
-        {
-            "event": {
-                "broadcaster_user_login": "streamer",
-                "chatter_user_login": "viewer",
-                "message": {"text": text},
-            }
-        },
-    )
-    frame["metadata"].update(
-        message_id=event_id,
-        message_timestamp="2025-01-02T03:04:05.123456789Z",
-        subscription_type="channel.chat.message",
-    )
-    return frame
 
 
 @pytest.fixture
-async def twitch(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[TwitchServer]:
-    """Start Twitch's local substitute and inject dummy user credentials."""
-    twitch = TwitchServer()
+async def twitch(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[TwitchIrcServer]:
+    """Route the production client to a local IRC WebSocket."""
+    twitch = TwitchIrcServer()
     async with twitch.server:
-        base_url = twitch.server.make_url("/")
-        monkeypatch.setattr(
-            TwitchApi, "_VALIDATE_URL", str(base_url / "oauth2/validate")
-        )
-        monkeypatch.setattr(TwitchApi, "_HELIX_URL", str(base_url / "helix"))
-        monkeypatch.setattr(
-            TwitchClient, "_EVENTSUB_URL", str((base_url / "ws").with_scheme("ws"))
-        )
-        monkeypatch.setenv("TWITCH_CLIENT_ID", "test-client")
-        monkeypatch.setenv("TWITCH_OAUTH_TOKEN", "usertoken")
-        monkeypatch.setenv("TWITCH_CHANNEL", "streamer")
+        endpoint = twitch.server.make_url("/chat").with_scheme("ws")
+        monkeypatch.setattr(TwitchClient, "_IRC_URL", str(endpoint))
         yield twitch
 
 
@@ -165,9 +108,10 @@ async def running_client(
         await asyncio.wait_for(task, timeout=2)
 
 
-async def test_ingests_and_deduplicates_user_chat(twitch: TwitchServer) -> None:
-    """Subscribe with the user token and pass chat to the ingestion service once."""
-    client = TwitchClient(TwitchSettings())
+async def test_guest_ingestion(twitch: TwitchIrcServer) -> None:
+    """Open a guest session and deliver chat to the ingestion service once."""
+    twitch.first_message = chat("in the same frame as the join")
+    client = TwitchClient(TwitchSettings(channel="streamer"))
     repository = MagicMock(spec=ChatMessageRepository)
     published: asyncio.Queue[ChatMessage] = asyncio.Queue()
 
@@ -178,36 +122,37 @@ async def test_ingests_and_deduplicates_user_chat(twitch: TwitchServer) -> None:
     service = ChatIngestionService(client, repository, publish=publish)
     run = asyncio.create_task(service.start())
     try:
-        assert client.channel == "streamer"
-        subscription = await asyncio.wait_for(twitch.subscribed.get(), timeout=2)
-        assert subscription == {
-            "type": "channel.chat.message",
-            "version": "1",
-            "condition": {"broadcaster_user_id": "222", "user_id": "111"},
-            "transport": {"method": "websocket", "session_id": "1"},
-        }
-        assert twitch.logins == ["streamer"]
-        assert twitch.headers == [
-            (path, "Bearer usertoken", "test-client")
-            for path in (
-                "/oauth2/validate",
-                "/helix/users",
-                "/helix/eventsub/subscriptions",
-            )
-        ]
+        socket, commands = await asyncio.wait_for(twitch.connections.get(), timeout=2)
+        assert twitch.headers == [(None, None, None)]
+        assert len(commands) == 3
+        assert commands[0] == "CAP REQ :twitch.tv/commands twitch.tv/tags"
+        assert re.fullmatch(r"NICK justinfan[0-9]+", commands[1])
+        assert commands[2] == "JOIN #streamer"
 
-        socket = await twitch.sockets.get()
-        await socket.send_json(event("session_keepalive", {}))
-        first = chat("one", "hello")
-        await socket.send_json(first)
-        await socket.send_json(first)
-        await socket.send_json(chat("two", "world"))
+        first = await asyncio.wait_for(published.get(), timeout=2)
+        assert first.content == "in the same frame as the join"
 
-        messages = [
+        await socket.send_str("PING :keepalive-test\r\n")
+        assert (
+            await asyncio.wait_for(twitch.pongs.get(), timeout=2)
+            == "PONG :keepalive-test"
+        )
+
+        second = chat("second line")
+        await socket.send_str(
+            second
+            + second
+            + chat("outside the channel", channel="other")
+            + chat("third line")
+        )
+        messages = [first] + [
             await asyncio.wait_for(published.get(), timeout=2) for _ in range(2)
         ]
-        assert [message.content for message in messages] == ["hello", "world"]
-        assert [message.author for message in messages] == ["viewer", "viewer"]
+        assert [message.content for message in messages] == [
+            "in the same frame as the join",
+            "second line",
+            "third line",
+        ]
         assert [call.args[0] for call in repository.add.await_args_list] == messages
         assert client.is_connected
     finally:
@@ -216,113 +161,42 @@ async def test_ingests_and_deduplicates_user_chat(twitch: TwitchServer) -> None:
     assert not client.is_connected
 
 
-async def test_reconnect_handoff_keeps_subscription(twitch: TwitchServer) -> None:
-    """Keep reading the old socket until the replacement receives its welcome."""
-    client = TwitchClient(TwitchSettings())
-    messages: asyncio.Queue[ChatMessage] = asyncio.Queue()
-
-    async def receive(message: ChatMessage) -> None:
-        messages.put_nowait(message)
-
-    async with running_client(client, receive):
-        await asyncio.wait_for(twitch.subscribed.get(), timeout=2)
-        old = await twitch.sockets.get()
-        url = str(twitch.server.make_url("/migrate?token=handoff").with_scheme("ws"))
-        await old.send_json(
-            event("session_reconnect", {"session": {"reconnect_url": url}})
-        )
-        new = await asyncio.wait_for(twitch.sockets.get(), timeout=2)
-        await old.send_json(chat("one", "during handoff"))
-        assert (
-            await asyncio.wait_for(messages.get(), timeout=2)
-        ).content == "during handoff"
-        await new.send_json(welcome("2"))
-        await new.send_json(chat("two", "after handoff"))
-        assert (
-            await asyncio.wait_for(messages.get(), timeout=2)
-        ).content == "after handoff"
-        assert await asyncio.wait_for(twitch.closed.get(), timeout=2) is old
-        assert twitch.subscribed.empty()
-
-
-async def test_reconnect_after_socket_loss_resubscribes(twitch: TwitchServer) -> None:
-    """Create a fresh subscription after an unexpected disconnect."""
-    client = TwitchClient(TwitchSettings(), reconnect_delay=0)
-    async with running_client(client, AsyncMock()):
-        first = await asyncio.wait_for(twitch.subscribed.get(), timeout=2)
-        socket = await twitch.sockets.get()
-        await socket.close()
-        second = await asyncio.wait_for(twitch.subscribed.get(), timeout=2)
-        assert first["transport"]["session_id"] == "1"
-        assert second["transport"]["session_id"] == "2"
-
-
-async def test_retries_transient_subscription_failure(twitch: TwitchServer) -> None:
-    """Release a failed socket and retry a transient Helix failure."""
-    twitch.subscription_statuses.put_nowait(503)
-    client = TwitchClient(TwitchSettings(), reconnect_delay=0)
-    async with running_client(client, AsyncMock()):
-        first = await asyncio.wait_for(twitch.subscribed.get(), timeout=2)
-        second = await asyncio.wait_for(twitch.subscribed.get(), timeout=2)
-        assert first["transport"]["session_id"] == "1"
-        assert second["transport"]["session_id"] == "2"
-
-
-async def test_keepalive_timeout_resubscribes(twitch: TwitchServer) -> None:
-    """Recreate the connection when Twitch stops sending keepalive frames."""
-    twitch.keepalive_seconds = 0.05
-    client = TwitchClient(TwitchSettings(), reconnect_delay=0)
-    async with running_client(client, AsyncMock()):
-        first = await asyncio.wait_for(twitch.subscribed.get(), timeout=2)
-        second = await asyncio.wait_for(twitch.subscribed.get(), timeout=2)
-        assert first["transport"]["session_id"] == "1"
-        assert second["transport"]["session_id"] == "2"
-
-
-@pytest.mark.parametrize(
-    ("token_details", "error"),
-    [
-        ({"scopes": []}, "user:read:chat"),
-        ({"user_id": None}, "user access token"),
-        ({"client_id": "another-app"}, "TWITCH_CLIENT_ID"),
-    ],
-)
-async def test_rejects_unsuitable_token(
-    twitch: TwitchServer, token_details: dict[str, Any], error: str
+@pytest.mark.parametrize("requested_reconnect", [False, True])
+async def test_rejoins_after_interruption(
+    twitch: TwitchIrcServer, requested_reconnect: bool
 ) -> None:
-    """Fail before opening the socket when the token cannot read chat."""
-    twitch.token_details.update(token_details)
-    client = TwitchClient(TwitchSettings(), reconnect_delay=0)
-    with pytest.raises(ValueError, match=error):
+    """Rejoin after a socket loss or a Twitch reconnect request."""
+    client = TwitchClient(TwitchSettings(channel="streamer"), reconnect_delay=0)
+    async with running_client(client, AsyncMock()):
+        first, _ = await asyncio.wait_for(twitch.connections.get(), timeout=2)
+        if requested_reconnect:
+            await first.send_str(":tmi.twitch.tv RECONNECT\r\n")
+        else:
+            await first.close()
+        second, commands = await asyncio.wait_for(twitch.connections.get(), timeout=2)
+        assert first is not second
+        assert commands[-1] == "JOIN #streamer"
+
+
+async def test_retries_after_join_timeout(
+    twitch: TwitchIrcServer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Discard an unconfirmed connection and try a fresh socket."""
+    twitch.silent_joins = 1
+    monkeypatch.setattr(TwitchClient, "_CONNECT_TIMEOUT", 0.1)
+    client = TwitchClient(TwitchSettings(channel="streamer"), reconnect_delay=0)
+    async with running_client(client, AsyncMock()):
+        first, _ = await asyncio.wait_for(twitch.connections.get(), timeout=2)
+        second, _ = await asyncio.wait_for(twitch.connections.get(), timeout=2)
+        assert first is not second
+
+
+async def test_reports_guest_join_refusal(twitch: TwitchIrcServer) -> None:
+    """Surface an explicit Twitch refusal and release the connection."""
+    twitch.refuse_join = True
+    client = TwitchClient(TwitchSettings(channel="streamer"))
+
+    with pytest.raises(ValueError, match="declined guest access to #streamer"):
         await asyncio.wait_for(client.run_forever(AsyncMock()), timeout=2)
-    assert twitch.sockets.empty()
-    assert not client.is_connected
 
-
-async def test_revalidates_token_while_connected(
-    twitch: TwitchServer, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """End the chat session when the token is rejected during revalidation."""
-    monkeypatch.setattr(TwitchClient, "_TOKEN_VALIDATION_INTERVAL", 0.1)
-    client = TwitchClient(TwitchSettings())
-    run = asyncio.create_task(client.run_forever(AsyncMock()))
-    await asyncio.wait_for(twitch.subscribed.get(), timeout=2)
-    twitch.validation_status = 401
-    with pytest.raises(ValueError, match="HTTP 401") as error:
-        await asyncio.wait_for(run, timeout=2)
-    assert "usertoken" not in str(error.value)
-    assert not client.is_connected
-
-
-async def test_reports_revoked_subscription(twitch: TwitchServer) -> None:
-    """Surface revocation and stop the socket without resubscribing."""
-    client = TwitchClient(TwitchSettings())
-    run = asyncio.create_task(client.run_forever(AsyncMock()))
-    await asyncio.wait_for(twitch.subscribed.get(), timeout=2)
-    socket = await twitch.sockets.get()
-    await socket.send_json(
-        event("revocation", {"subscription": {"status": "chat_user_banned"}})
-    )
-    with pytest.raises(RuntimeError, match="chat_user_banned"):
-        await asyncio.wait_for(run, timeout=2)
     assert not client.is_connected
