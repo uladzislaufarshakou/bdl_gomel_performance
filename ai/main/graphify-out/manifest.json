@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "scripts/preview_twitch_chat.py": {
-    "mtime": 1797845320.1069074,
-    "seen": 1797850875.581346,
-    "ast_hash": "33db1f513d7cbd5b8567e2c5e21a6090",
+    "mtime": 1797851700.2960367,
+    "seen": 1797851788.4349031,
+    "ast_hash": "3815886166850ee8ac6d4f26e703c9af",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/__init__.py": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1797608039.734099,
-    "seen": 1797850875.58136,
-    "ast_hash": "db2f1ab27a84ae247c816283acd44562",
+    "mtime": 1797851738.6966438,
+    "seen": 1797851788.435251,
+    "ast_hash": "3ecdc3ba8056c0e03a01ed47b0435833",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "docs/PLAN.md": {
-    "mtime": 1797850832.7448874,
-    "seen": 1797850875.581365,
-    "ast_hash": "022870a14334b8d4e3caf5b4d1bc722d",
+    "mtime": 1797851738.6961951,
+    "seen": 1797851788.4353259,
+    "ast_hash": "392619f3114a1c4a2847a75a72b68fd5",
     "semantic_hash": ""
   },
   "docs/REQUIREMENTS.md": {
@@ -276,9 +276,63 @@
     "semantic_hash": ""
   },
   "docs/TWITCH_SETUP.md": {
-    "mtime": 1797844040.9822905,
-    "seen": 1797850875.581365,
-    "ast_hash": "7c9587ad0962e4dc198787c0621e7d0f",
+    "mtime": 1797851651.6521325,
+    "seen": 1797851788.4353359,
+    "ast_hash": "13b1fbca32f0b5b3e14bfc0c57470493",
+    "semantic_hash": ""
+  },
+  "src/bdl_gomel_performance/infrastructure/postgres/__init__.py": {
+    "mtime": 1797851622.052389,
+    "seen": 1797851788.435126,
+    "ast_hash": "89fcce182f640adca37a46aa597a5400",
+    "semantic_hash": ""
+  },
+  "src/bdl_gomel_performance/infrastructure/postgres/analysis_result_repository.py": {
+    "mtime": 1797851622.054214,
+    "seen": 1797851788.435127,
+    "ast_hash": "bc0ea721f67e19b90abffdc1d15689c7",
+    "semantic_hash": ""
+  },
+  "src/bdl_gomel_performance/infrastructure/postgres/database.py": {
+    "mtime": 1797851622.052846,
+    "seen": 1797851788.435128,
+    "ast_hash": "62f64f538a261c86c2e08571cf83ce6e",
+    "semantic_hash": ""
+  },
+  "src/bdl_gomel_performance/infrastructure/postgres/models.py": {
+    "mtime": 1797851622.0531366,
+    "seen": 1797851788.435128,
+    "ast_hash": "98188c210c3d30b013a803d97ce0e942",
+    "semantic_hash": ""
+  },
+  "src/bdl_gomel_performance/infrastructure/postgres/postgres_provider.py": {
+    "mtime": 1797851700.2958112,
+    "seen": 1797851788.4351292,
+    "ast_hash": "aff829639ac82e1ca01a150f2a7711e3",
+    "semantic_hash": ""
+  },
+  "src/bdl_gomel_performance/infrastructure/postgres/postgres_settings.py": {
+    "mtime": 1797851622.0526109,
+    "seen": 1797851788.4351292,
+    "ast_hash": "46d4a456d0a6b41365b243839e16554f",
+    "semantic_hash": ""
+  },
+  "src/bdl_gomel_performance/infrastructure/postgres/repository.py": {
+    "mtime": 1797851622.053754,
+    "seen": 1797851788.4351301,
+    "ast_hash": "ee83b9fa8fd7e9526ef0f5a6c2d9b402",
+    "semantic_hash": ""
+  },
+  "tests/test_postgres_storage.py": {
+    "mtime": 1797851738.695791,
+    "seen": 1797851788.435224,
+    "ast_hash": "b8c331ab972436d3dab4cbbf41c3f1f2",
+    "semantic_hash": ""
+  },
+  "docs/POSTGRES_SETUP.md": {
+    "mtime": 1797851651.6524692,
+    "seen": 1797851788.4353259,
+    "ast_hash": "67da74445769fc9263f10f9ac875f565",
     "semantic_hash": ""
   }
 }

@@ -14,4 +14,4 @@ Wait for `twitch_irc_joined`. New messages appear as they are sent. If the chann
 [19:42:11] chat:streamer_login viewer_name: 'hello chat'
 ```
 
-Twitch IRC → `TwitchClient` → `ChatIngestionService` → in-memory repository → terminal publish callback. This is a developer preview of raw chat. The application will use a Postgres repository for persistence and Redis to deliver chat to the web UI.
+Twitch IRC → `TwitchClient` → `ChatIngestionService` → repository → terminal publish callback. This is a developer preview of raw chat. It uses an in-memory repository by default. To retain messages between runs, [prepare Postgres](POSTGRES_SETUP.md) and add `--postgres`.
