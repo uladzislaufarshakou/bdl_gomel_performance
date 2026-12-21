@@ -39,7 +39,7 @@ Deliverables:
 - `infrastructure/twitch/twitch_settings.py` — loads the channel login with Pydantic Settings. See the [Twitch preview guide](TWITCH_SETUP.md).
 - `infrastructure/twitch/twitch_message_mapper.py` — maps IRC chat messages to `ChatMessage` entities.
 - Application service `application/services/chat_ingestion_service.py` — orchestrates ingestion, publishes to Redis/Postgres.
-- `scripts/preview_twitch_chat.py` — runs the ingestion service with an in-memory repository and shows live chat in a developer terminal.
+- `scripts/preview_twitch_chat.py` — wires the ingestion service, in-memory repository, and shared logger through Dishka for a live terminal preview.
 
 Definition of done: can join a public Twitch chat as a guest and persist sample messages.
 

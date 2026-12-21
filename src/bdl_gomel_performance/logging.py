@@ -6,9 +6,10 @@ so container logs can be ingested by any log collector (Loki, ELK, etc.).
 
 import logging
 import sys
-from typing import Any
 
 import structlog
+from dishka import Provider, Scope, provide
+from structlog.typing import FilteringBoundLogger
 
 
 def configure_logging(log_level: str = "INFO") -> None:
@@ -43,13 +44,22 @@ def configure_logging(log_level: str = "INFO") -> None:
     )
 
 
-def get_logger(name: str) -> Any:
-    """Return a structlog bound logger for the given module name.
+def get_logger(name: str | None = None) -> FilteringBoundLogger:
+    """Return a logger using the process-wide structlog configuration.
 
     Args:
-        name: Usually ``__name__`` of the calling module.
+        name: Optional name passed to the configured logger factory.
 
     Returns:
         A configured structlog bound logger emitting JSON to stdout.
     """
     return structlog.get_logger(name)
+
+
+class LoggingProvider(Provider):
+    """Provide one configured logger per application container."""
+
+    @provide(scope=Scope.APP)
+    def logger(self) -> FilteringBoundLogger:
+        """Return the logger injected into application components."""
+        return get_logger()

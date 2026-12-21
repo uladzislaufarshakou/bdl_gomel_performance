@@ -4,7 +4,7 @@ import asyncio
 import re
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, Mock
 from uuid import uuid4
 
 import pytest
@@ -108,10 +108,10 @@ async def running_client(
         await asyncio.wait_for(task, timeout=2)
 
 
-async def test_guest_ingestion(twitch: TwitchIrcServer) -> None:
+async def test_guest_ingestion(twitch: TwitchIrcServer, logger: Mock) -> None:
     """Open a guest session and deliver chat to the ingestion service once."""
     twitch.first_message = chat("in the same frame as the join")
-    client = TwitchClient(TwitchSettings(channel="streamer"))
+    client = TwitchClient(TwitchSettings(channel="streamer"), logger=logger)
     repository = MagicMock(spec=ChatMessageRepository)
     published: asyncio.Queue[ChatMessage] = asyncio.Queue()
 
@@ -119,7 +119,7 @@ async def test_guest_ingestion(twitch: TwitchIrcServer) -> None:
         assert channel == "chat:streamer"
         published.put_nowait(message)
 
-    service = ChatIngestionService(client, repository, publish=publish)
+    service = ChatIngestionService(client, repository, publish=publish, logger=logger)
     run = asyncio.create_task(service.start())
     try:
         socket, commands = await asyncio.wait_for(twitch.connections.get(), timeout=2)
@@ -131,6 +131,7 @@ async def test_guest_ingestion(twitch: TwitchIrcServer) -> None:
 
         first = await asyncio.wait_for(published.get(), timeout=2)
         assert first.content == "in the same frame as the join"
+        logger.info.assert_any_call("twitch_irc_joined", channel="streamer")
 
         await socket.send_str("PING :keepalive-test\r\n")
         assert (
@@ -163,10 +164,12 @@ async def test_guest_ingestion(twitch: TwitchIrcServer) -> None:
 
 @pytest.mark.parametrize("requested_reconnect", [False, True])
 async def test_rejoins_after_interruption(
-    twitch: TwitchIrcServer, requested_reconnect: bool
+    twitch: TwitchIrcServer, requested_reconnect: bool, logger: Mock
 ) -> None:
     """Rejoin after a socket loss or a Twitch reconnect request."""
-    client = TwitchClient(TwitchSettings(channel="streamer"), reconnect_delay=0)
+    client = TwitchClient(
+        TwitchSettings(channel="streamer"), reconnect_delay=0, logger=logger
+    )
     async with running_client(client, AsyncMock()):
         first, _ = await asyncio.wait_for(twitch.connections.get(), timeout=2)
         if requested_reconnect:
@@ -179,22 +182,26 @@ async def test_rejoins_after_interruption(
 
 
 async def test_retries_after_join_timeout(
-    twitch: TwitchIrcServer, monkeypatch: pytest.MonkeyPatch
+    twitch: TwitchIrcServer, monkeypatch: pytest.MonkeyPatch, logger: Mock
 ) -> None:
     """Discard an unconfirmed connection and try a fresh socket."""
     twitch.silent_joins = 1
     monkeypatch.setattr(TwitchClient, "_CONNECT_TIMEOUT", 0.1)
-    client = TwitchClient(TwitchSettings(channel="streamer"), reconnect_delay=0)
+    client = TwitchClient(
+        TwitchSettings(channel="streamer"), reconnect_delay=0, logger=logger
+    )
     async with running_client(client, AsyncMock()):
         first, _ = await asyncio.wait_for(twitch.connections.get(), timeout=2)
         second, _ = await asyncio.wait_for(twitch.connections.get(), timeout=2)
         assert first is not second
 
 
-async def test_reports_guest_join_refusal(twitch: TwitchIrcServer) -> None:
+async def test_reports_guest_join_refusal(
+    twitch: TwitchIrcServer, logger: Mock
+) -> None:
     """Surface an explicit Twitch refusal and release the connection."""
     twitch.refuse_join = True
-    client = TwitchClient(TwitchSettings(channel="streamer"))
+    client = TwitchClient(TwitchSettings(channel="streamer"), logger=logger)
 
     with pytest.raises(ValueError, match="declined guest access to #streamer"):
         await asyncio.wait_for(client.run_forever(AsyncMock()), timeout=2)

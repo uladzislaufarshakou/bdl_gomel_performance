@@ -6,6 +6,10 @@ from collections import deque
 from datetime import datetime
 from uuid import UUID
 
+from dishka import Provider, Scope, make_async_container, provide
+from structlog.typing import FilteringBoundLogger
+
+from bdl_gomel_performance.application.ports import IClient
 from bdl_gomel_performance.application.services.chat_ingestion_service import (
     ChatIngestionService,
 )
@@ -14,7 +18,7 @@ from bdl_gomel_performance.domain.repositories.chat_message_repository import (
     ChatMessageRepository,
 )
 from bdl_gomel_performance.infrastructure.twitch import TwitchClient, TwitchSettings
-from bdl_gomel_performance.logging import configure_logging
+from bdl_gomel_performance.logging import LoggingProvider, configure_logging
 
 
 class PreviewRepository(ChatMessageRepository):
@@ -62,12 +66,41 @@ async def _print_message(channel: str, message: ChatMessage) -> None:
     )
 
 
+class PreviewProvider(Provider):
+    """Provide the service and its adapters for a terminal preview."""
+
+    scope = Scope.APP
+
+    repository = provide(PreviewRepository, provides=ChatMessageRepository)
+
+    @provide
+    def client(self, settings: TwitchSettings, logger: FilteringBoundLogger) -> IClient:
+        """Create the guest Twitch client for the selected channel."""
+        return TwitchClient(settings, logger=logger)
+
+    @provide
+    def ingestion_service(
+        self,
+        client: IClient,
+        repository: ChatMessageRepository,
+        logger: FilteringBoundLogger,
+    ) -> ChatIngestionService:
+        """Wire the service to the preview's terminal publisher."""
+        return ChatIngestionService(
+            client, repository, publish=_print_message, logger=logger
+        )
+
+
 async def _preview(settings: TwitchSettings) -> None:
-    """Run the real ingestion service with a local repository and publisher."""
-    service = ChatIngestionService(
-        TwitchClient(settings), PreviewRepository(), publish=_print_message
+    """Resolve and run the preview within its application container."""
+    container = make_async_container(
+        LoggingProvider(), PreviewProvider(), context={TwitchSettings: settings}
     )
-    await service.start()
+    try:
+        service = await container.get(ChatIngestionService)
+        await service.start()
+    finally:
+        await container.close()
 
 
 def main() -> None:

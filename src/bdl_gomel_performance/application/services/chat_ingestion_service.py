@@ -8,15 +8,13 @@ from collections.abc import Awaitable, Callable
 from dataclasses import asdict
 from typing import Any
 
-import structlog
+from structlog.typing import FilteringBoundLogger
 
 from bdl_gomel_performance.application.ports import IClient
 from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
 from bdl_gomel_performance.domain.repositories.chat_message_repository import (
     ChatMessageRepository,
 )
-
-logger = structlog.get_logger(__name__)
 
 
 class ChatIngestionService:
@@ -27,6 +25,7 @@ class ChatIngestionService:
         repository: Persistence adapter for chat messages.
         publish: Optional async callback ``publish(channel, message)`` used
             to broadcast messages to Redis pub/sub.
+        logger: Structured logger supplied by the application container.
     """
 
     def __init__(
@@ -34,10 +33,13 @@ class ChatIngestionService:
         client: IClient,
         repository: ChatMessageRepository,
         publish: Callable[[str, ChatMessage], Awaitable[None]] | None = None,
+        *,
+        logger: FilteringBoundLogger,
     ) -> None:
         self._client = client
         self._repository = repository
         self._publish = publish
+        self._logger = logger
 
     @property
     def client(self) -> IClient:
@@ -49,12 +51,12 @@ class ChatIngestionService:
 
         This method runs until the client disconnects.
         """
-        logger.info(
+        self._logger.info(
             "ingestion_starting",
             streamer=self._client.channel,
         )
         await self._client.run_forever(self._handle_message)
-        logger.info("ingestion_stopped", streamer=self._client.channel)
+        self._logger.info("ingestion_stopped", streamer=self._client.channel)
 
     async def stop(self) -> None:
         """Stop ingestion and disconnect the chat client."""
@@ -67,7 +69,7 @@ class ChatIngestionService:
             message: Domain message received from the chat client.
         """
         await self._repository.add(message)
-        logger.debug(
+        self._logger.debug(
             "message_persisted",
             streamer=message.streamer,
             author=message.author,

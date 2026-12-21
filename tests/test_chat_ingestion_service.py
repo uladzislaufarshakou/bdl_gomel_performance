@@ -2,7 +2,7 @@
 
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
 
@@ -47,6 +47,7 @@ async def test_ingestion_persists_and_publishes_client_messages(
     repository: MagicMock,
     publish: AsyncMock,
     message: ChatMessage,
+    logger: Mock,
 ) -> None:
     """The service saves and publishes domain messages from the chat client."""
 
@@ -56,7 +57,7 @@ async def test_ingestion_persists_and_publishes_client_messages(
         await on_message(message)
 
     client.run_forever.side_effect = receive_message
-    service = ChatIngestionService(client, repository, publish=publish)
+    service = ChatIngestionService(client, repository, publish=publish, logger=logger)
     await service.start()
 
     repository.add.assert_awaited_once_with(message)
@@ -68,9 +69,10 @@ async def test_handle_message_without_publish(
     client: MagicMock,
     repository: MagicMock,
     message: ChatMessage,
+    logger: Mock,
 ) -> None:
     """The service saves the message when publishing is disabled."""
-    service = ChatIngestionService(client, repository)
+    service = ChatIngestionService(client, repository, logger=logger)
     await service._handle_message(message)
 
     repository.add.assert_awaited_once_with(message)
@@ -80,12 +82,14 @@ async def test_handle_message_without_publish(
 async def test_start_and_stop(
     client: MagicMock,
     repository: MagicMock,
+    logger: Mock,
 ) -> None:
     """Starting runs the client loop and stopping disconnects the client."""
-    service = ChatIngestionService(client, repository)
+    service = ChatIngestionService(client, repository, logger=logger)
 
     await service.start()
     client.run_forever.assert_awaited_once_with(service._handle_message)
+    logger.info.assert_any_call("ingestion_starting", streamer="streamer1")
 
     await service.stop()
     client.disconnect.assert_awaited_once()

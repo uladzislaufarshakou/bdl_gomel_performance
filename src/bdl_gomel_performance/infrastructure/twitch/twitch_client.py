@@ -7,7 +7,6 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import ClassVar
 from uuid import UUID
 
-import structlog
 from aiohttp import (
     ClientError,
     ClientSession,
@@ -15,6 +14,7 @@ from aiohttp import (
     ClientWebSocketResponse,
     WSMsgType,
 )
+from structlog.typing import FilteringBoundLogger
 
 from bdl_gomel_performance.application.ports import IClient
 from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
@@ -22,8 +22,6 @@ from bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper import (
     TwitchMessageMapper,
 )
 from bdl_gomel_performance.infrastructure.twitch.twitch_settings import TwitchSettings
-
-logger = structlog.get_logger(__name__)
 
 type MessageHandler = Callable[[ChatMessage], Awaitable[None]]
 
@@ -43,6 +41,8 @@ class TwitchClient(IClient):
         settings: TwitchSettings,
         reconnect_delay: float = 5.0,
         max_reconnect_delay: float = 60.0,
+        *,
+        logger: FilteringBoundLogger,
     ) -> None:
         """Configure the client and its retry timing.
 
@@ -50,8 +50,10 @@ class TwitchClient(IClient):
             settings: Twitch channel to follow.
             reconnect_delay: Initial retry delay in seconds.
             max_reconnect_delay: Maximum retry delay in seconds.
+            logger: Structured logger supplied by the application container.
         """
         self._settings = settings
+        self._logger = logger
         self._mapper = TwitchMessageMapper()
         self._reconnect_delay = reconnect_delay
         self._max_reconnect_delay = max_reconnect_delay
@@ -97,7 +99,7 @@ class TwitchClient(IClient):
             self._session = session
             self._socket = socket
             self._lines = lines
-            logger.info("twitch_irc_joined", channel=self.channel)
+            self._logger.info("twitch_irc_joined", channel=self.channel)
 
     async def disconnect(self) -> None:
         """Stop the reconnect loop and close the IRC connection."""
@@ -126,7 +128,7 @@ class TwitchClient(IClient):
                 try:
                     await self.connect()
                 except (ClientError, ConnectionError, TimeoutError) as exc:
-                    logger.warning(
+                    self._logger.warning(
                         "twitch_irc_connect_failed", error_type=type(exc).__name__
                     )
                 else:
@@ -135,7 +137,7 @@ class TwitchClient(IClient):
                     await self._close_connection()
 
                 if not self._stopped.is_set():
-                    logger.info(
+                    self._logger.info(
                         "twitch_irc_reconnecting",
                         channel=self.channel,
                         delay_seconds=delay,
