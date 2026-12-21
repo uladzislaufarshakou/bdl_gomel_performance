@@ -14,7 +14,7 @@ Big Data performance demo for university students showing 3 distinct Big Data us
 8. Runs entirely in Docker via Docker Compose, with structured JSON logging.
 
 ## Tech stack
-Python 3.14, uv, Ruff, FastAPI, Pydantic, pydantic-settings, Dishka (DI), Streamlit, Postgres + asyncpg, Redis (pub/sub / caching), Airflow (optional), SQLAlchemy (asyncio), structlog, pytest + pytest-cov, Docker, Docker Compose, graphify (code graph).
+Python 3.14, uv, Ruff, FastAPI, Pydantic, pydantic-settings, Dishka (DI), Streamlit, Postgres + asyncpg, Redis (pub/sub / caching), Airflow (optional), SQLAlchemy (asyncio), Alembic, structlog, pytest + pytest-cov, Docker, Docker Compose, graphify (code graph).
 
 ## Architecture (Clean Architecture + OOP)
 - `domain/` — entities, value objects, repository and service interfaces (no infrastructure).

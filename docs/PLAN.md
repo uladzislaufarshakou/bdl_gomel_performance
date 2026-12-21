@@ -56,7 +56,7 @@ Deliverables:
 - `infrastructure/postgres/models.py` — SQLAlchemy Core mappings for `chat_messages` and `analysis_results`.
 - `infrastructure/postgres/repository.py` — `PostgresChatMessageRepository` implementing `ChatMessageRepository`.
 - `infrastructure/postgres/analysis_result_repository.py` — stores individual runs linked to their original messages.
-- `migrations/001_create_chat_storage.sql` — initial schema. See the [Postgres setup and migration guide](POSTGRES_SETUP.md).
+- `alembic.ini` and `migrations/` — Alembic configuration and initial schema revision. See the [Postgres setup and migration guide](POSTGRES_SETUP.md).
 
 Definition of done: repository round-trip test (insert + query) passes against a test Postgres container.
 

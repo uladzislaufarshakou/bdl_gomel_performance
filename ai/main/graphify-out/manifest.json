@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "pyproject.toml": {
-    "mtime": 1797706406.1678998,
-    "seen": 1797850875.581346,
-    "ast_hash": "e8529c9c7a79181fd75921cf83cb73a3",
+    "mtime": 1797853785.5770245,
+    "seen": 1797853973.971735,
+    "ast_hash": "6a083ed854361531148b676c4387b4ef",
     "semantic_hash": ""
   },
   "scripts/preview_twitch_chat.py": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "ai/main/PROJECT.md": {
-    "mtime": 1797842889.697662,
-    "seen": 1797850875.581362,
-    "ast_hash": "0b8236dc9e2f6ba064d33de30b1e2ae3",
+    "mtime": 1797853916.2915974,
+    "seen": 1797853973.971759,
+    "ast_hash": "388d8ff094fb6e971edb44c51bb1cdd4",
     "semantic_hash": ""
   },
   "ai/main/RULES.md": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "docs/PLAN.md": {
-    "mtime": 1797851738.6961951,
-    "seen": 1797851788.4353259,
-    "ast_hash": "392619f3114a1c4a2847a75a72b68fd5",
+    "mtime": 1797853907.1692355,
+    "seen": 1797853973.971763,
+    "ast_hash": "a96f2c1d65ecb4fb4cacd665fb743c05",
     "semantic_hash": ""
   },
   "docs/REQUIREMENTS.md": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/infrastructure/postgres/models.py": {
-    "mtime": 1797851622.0531366,
-    "seen": 1797851788.435128,
-    "ast_hash": "98188c210c3d30b013a803d97ce0e942",
+    "mtime": 1797853865.6479552,
+    "seen": 1797853973.971749,
+    "ast_hash": "054568ca38117e43d148aa0dd1a42953",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/infrastructure/postgres/postgres_provider.py": {
@@ -324,15 +324,27 @@
     "semantic_hash": ""
   },
   "tests/test_postgres_storage.py": {
-    "mtime": 1797851738.695791,
-    "seen": 1797851788.435224,
-    "ast_hash": "b8c331ab972436d3dab4cbbf41c3f1f2",
+    "mtime": 1797853907.167784,
+    "seen": 1797853973.971756,
+    "ast_hash": "40e1310fec6228e91a9cf83f88938336",
     "semantic_hash": ""
   },
   "docs/POSTGRES_SETUP.md": {
-    "mtime": 1797851651.6524692,
-    "seen": 1797851788.4353259,
-    "ast_hash": "67da74445769fc9263f10f9ac875f565",
+    "mtime": 1797853907.1684942,
+    "seen": 1797853973.971763,
+    "ast_hash": "9373369a783d91259c29b6dc4c66a8dc",
+    "semantic_hash": ""
+  },
+  "migrations/env.py": {
+    "mtime": 1797853916.3614151,
+    "seen": 1797853973.971733,
+    "ast_hash": "21fd2d0944ade708845f9bfae17b8662",
+    "semantic_hash": ""
+  },
+  "migrations/versions/8c91c9546a21_create_chat_storage.py": {
+    "mtime": 1797853865.6470952,
+    "seen": 1797853973.971734,
+    "ast_hash": "e076d49d55081b598b44c69d2fd5f63b",
     "semantic_hash": ""
   }
 }

@@ -1,17 +1,17 @@
 # Graph Report - bdl_gomel_performance  (2026-12-21)
 
 ## Corpus Check
-- 57 files · ~11,230 words
+- 58 files · ~11,497 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 7 file(s) not represented in the graph (top: (none) 5, .example 1, .lock 1)
+- Unclassified: 9 file(s) not represented in the graph (top: (none) 5, .example 1, .ini 1)
 
 ## Summary
-- 557 nodes · 926 edges · 45 communities (23 shown, 22 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 87 edges (avg confidence: 0.93)
+- 580 nodes · 956 edges · 45 communities (24 shown, 21 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 87 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `02c677d6`
+- Built from commit: `0f0cf66d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,7 +24,7 @@
 - web
 - TwitchClient
 - environment
-- TwitchSettings
+- postgres_provider.py
 - ChatMessageRepository
 - IClient
 - ChatMessage
@@ -37,22 +37,25 @@
 - Usage Case 1 — Twitch Chat Analyzer
 - test_chat_ingestion_service.py
 - AI Agent Documentation — bdl-gomel-performance
-- AnalysisResult
+- ToxicityLevel
 - .start
 - test_start_and_stop
 - bdl_gomel_performance/__init__.py
 - skills/README.md
 - bdl-gomel-performance
+- analysis_result_repository.py
 - Implementation Plan — bdl-gomel-performance
 - PreviewRepository
 - .create
 - healthcheck
 - worker
+- ChatIngestionService
 - services
 - BadWordMasker
-- ToxicityLevel
+- AnalysisResult
 - build
 - postgres
+- Twitch chat preview
 
 ## God Nodes (most connected - your core abstractions)
 1. `ChatMessage` - 44 edges
@@ -61,18 +64,18 @@
 4. `Topic` - 20 edges
 5. `TwitchClient` - 19 edges
 6. `ChatIngestionService` - 17 edges
-7. `PostgresChatMessageRepository` - 13 edges
-8. `AnalysisResult` - 13 edges
-9. `ToxicityLevel` - 13 edges
-10. `TwitchMessageMapper` - 13 edges
+7. `TwitchMessageMapper` - 13 edges
+8. `PostgresChatMessageRepository` - 13 edges
+9. `AnalysisResult` - 13 edges
+10. `ToxicityLevel` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `How to work here` --references--> `IClient`  [INFERRED]
-  AGENTS.md → src/bdl_gomel_performance/application/ports/client.py
-- `Functional requirements` --references--> `LLMProvider`  [INFERRED]
-  docs/REQUIREMENTS.md → src/bdl_gomel_performance/domain/services/llm_provider.py
 - `Architecture (Clean Architecture + OOP)` --references--> `IClient`  [INFERRED]
   ai/main/PROJECT.md → src/bdl_gomel_performance/application/ports/client.py
+- `Functional requirements` --references--> `LLMProvider`  [INFERRED]
+  docs/REQUIREMENTS.md → src/bdl_gomel_performance/domain/services/llm_provider.py
+- `How to work here` --references--> `IClient`  [INFERRED]
+  AGENTS.md → src/bdl_gomel_performance/application/ports/client.py
 - `Agent rules` --references--> `IClient`  [INFERRED]
   CLAUDE.md → src/bdl_gomel_performance/application/ports/client.py
 - `Phase 1 — Domain layer (Clean Architecture)` --references--> `AnalysisResult`  [INFERRED]
@@ -81,23 +84,23 @@
 ## Import Cycles
 - None detected.
 
-## Communities (45 total, 22 thin omitted)
+## Communities (45 total, 21 thin omitted)
 
 ### Community 0 - "Topic"
-Cohesion: 0.16
+Cohesion: 0.18
 Nodes (3): Phase 1 — Domain layer (Clean Architecture), LLMProvider, Topic
 
 ### Community 1 - "ChatMessage"
-Cohesion: 0.10
-Nodes (4): TwitchMessageMapper, test_maps_chat_without_usable_tags(), test_maps_tagged_chat(), test_skips_lines_without_chat_text()
+Cohesion: 0.06
+Nodes (8): TwitchMessageMapper, TwitchSettings, test_maps_chat_without_usable_tags(), test_maps_tagged_chat(), test_skips_lines_without_chat_text(), test_settings_from_env(), test_settings_reject_invalid_logins(), test_settings_require_a_channel()
 
 ### Community 2 - "logging.py"
 Cohesion: 0.08
 Nodes (9): configure_logging(), get_logger(), LoggingProvider, logger(), _reset_logging(), test_get_logger_returns_bound_logger(), test_injected_logger_emits_json(), test_log_level_filters_messages() (+1 more)
 
 ### Community 3 - "test_postgres_storage.py"
-Cohesion: 0.06
-Nodes (10): main(), _preview(), PreviewProvider, _print_message(), PostgresProvider, test_handle_message_without_publish(), postgres_env(), postgres_port() (+2 more)
+Cohesion: 0.05
+Nodes (11): main(), _preview(), PreviewProvider, _print_message(), test_handle_message_without_publish(), _alembic(), migrated_postgres(), postgres_port() (+3 more)
 
 ### Community 4 - "test_twitch_client.py"
 Cohesion: 0.09
@@ -115,9 +118,9 @@ Nodes (17): After each feature branch, Commit messages, General code rules, Git 
 Cohesion: 0.29
 Nodes (13): environment, ENVIRONMENT, LOG_LEVEL, POSTGRES_DB, POSTGRES_HOST, POSTGRES_PASSWORD, POSTGRES_PORT, POSTGRES_USER (+5 more)
 
-### Community 8 - "TwitchSettings"
+### Community 8 - "postgres_provider.py"
 Cohesion: 0.08
-Nodes (6): create_postgres_engine(), PostgresSettings, TwitchSettings, test_settings_from_env(), test_settings_reject_invalid_logins(), test_settings_require_a_channel()
+Nodes (5): _run_migrations(), _run_online(), create_postgres_engine(), PostgresProvider, PostgresSettings
 
 ### Community 13 - "hooks"
 Cohesion: 0.20
@@ -152,8 +155,12 @@ Cohesion: 0.33
 Nodes (5): Active phase, AI Agent Documentation — bdl-gomel-performance, Communication style, How to work here, Navigation
 
 ### Community 31 - "Implementation Plan — bdl-gomel-performance"
-Cohesion: 0.17
-Nodes (10): Implementation Plan — bdl-gomel-performance, Phase 0 — Project foundation, Phase 4 — LLM providers + bad-word masking, Phase 5 — Application layer: FastAPI + Streamlit, Phase 6 — Orchestration (Airflow) — contingent, Phase 7 — Testing + coverage, Phase 8 — Code graph + agent docs refresh, Phase 9 — People documentation (+2 more)
+Cohesion: 0.22
+Nodes (9): Implementation Plan — bdl-gomel-performance, Phase 0 — Project foundation, Phase 2 — Twitch ingestion, Phase 4 — LLM providers + bad-word masking, Phase 5 — Application layer: FastAPI + Streamlit, Phase 6 — Orchestration (Airflow) — contingent, Phase 7 — Testing + coverage, Phase 8 — Code graph + agent docs refresh (+1 more)
+
+### Community 33 - ".create"
+Cohesion: 0.15
+Nodes (3): PostgresAnalysisResultRepository, test_analysis_result_storage(), test_chat_message_storage()
 
 ### Community 34 - "healthcheck"
 Cohesion: 0.27
@@ -177,22 +184,22 @@ Nodes (5): container_name, image, ports, volumes, postgres
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `bdl-gomel-performance`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 284 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 298 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **21 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ChatMessage` connect `ChatMessage` to `Topic`, `PreviewRepository`, `.create`, `test_postgres_storage.py`, `postgres_provider.py`, `ChatMessage`, `test_twitch_client.py`, `chat_message.py`, `ChatMessageRepository`, `IClient`, `PostgresChatMessageRepository`, `test_chat_ingestion_service.py`, `.start`?**
-  _High betweenness centrality (0.200) - this node is a cross-community bridge._
+- **Why does `ChatMessage` connect `ChatMessage` to `Topic`, `PreviewRepository`, `.create`, `test_postgres_storage.py`, `ChatIngestionService`, `ChatMessage`, `BadWordMasker`, `._read_history`, `AnalysisResult`, `ChatMessageRepository`, `IClient`, `test_twitch_client.py`, `PostgresChatMessageRepository`, `test_chat_ingestion_service.py`, `.start`, `analysis_result_repository.py`, `Implementation Plan — bdl-gomel-performance`?**
+  _High betweenness centrality (0.194) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `ChatMessage` (e.g. with `Phase 1 — Domain layer (Clean Architecture)` and `Phase 2 — Twitch ingestion`) actually correct?**
   _`ChatMessage` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `bdl-gomel-performance` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ChatMessage` be split into smaller, more focused modules?**
-  _Cohesion score 0.0967741935483871 - nodes in this community are weakly interconnected._
-- **Why does `IClient` connect `IClient` to `ChatMessage`, `test_postgres_storage.py`, `test_twitch_client.py`, `TwitchClient`, `ChatMessageRepository`, `ChatMessage`, `CLAUDE.md — bdl-gomel-performance`, `Project — bdl-gomel-performance`, `AI Agent Documentation — bdl-gomel-performance`, `.start`, `test_start_and_stop`?**
-  _High betweenness centrality (0.138) - this node is a cross-community bridge._
+  _Cohesion score 0.06285714285714286 - nodes in this community are weakly interconnected._
+- **Why does `IClient` connect `IClient` to `ChatMessage`, `test_postgres_storage.py`, `ChatIngestionService`, `test_twitch_client.py`, `TwitchClient`, `ChatMessage`, `CLAUDE.md — bdl-gomel-performance`, `Project — bdl-gomel-performance`, `AI Agent Documentation — bdl-gomel-performance`, `.start`, `test_start_and_stop`, `Implementation Plan — bdl-gomel-performance`?**
+  _High betweenness centrality (0.133) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `ChatMessageRepository` (e.g. with `Phase 1 — Domain layer (Clean Architecture)` and `Phase 2 — Twitch ingestion`) actually correct?**
   _`ChatMessageRepository` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **Should `logging.py` be split into smaller, more focused modules?**

@@ -1,15 +1,15 @@
 # Postgres storage
 
-Start Postgres from the project root and apply the initial migration once per database.
+Start Postgres from the project root and apply the Alembic migrations.
 
 ```sh
 docker compose up -d --wait postgres
-docker compose exec -T postgres sh -c '
-    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
-' < migrations/001_create_chat_storage.sql
+uv run alembic upgrade head
 ```
 
-The `migrations/` directory contains numbered SQL files. Apply new files in order with the same command, once per database. Record the last migration applied for each database. Each migration runs in a transaction. Add a new file for schema changes and update the SQLAlchemy mappings alongside it.
+Alembic records the applied revision in `alembic_version`. Run `uv run alembic current` to see the revision and `uv run alembic check` to compare the live schema with the SQLAlchemy metadata. After editing the mappings, generate a migration with `uv run alembic revision --autogenerate -m "Describe the schema change"` and review it before applying it.
+
+If you already applied the exact `001_create_chat_storage.sql` from the original Phase 3 draft, run `uv run alembic stamp 8c91c9546a21` once before `uv run alembic upgrade head`. Stamping records the initial revision and preserves the existing tables and rows.
 
 Run the Twitch preview with durable storage.
 
@@ -17,8 +17,8 @@ Run the Twitch preview with durable storage.
 uv run python scripts/preview_twitch_chat.py streamer_login --postgres
 ```
 
-For a host-side preview, the defaults are `127.0.0.1:5432`, database `bdl_gomel`, and the default Compose user and password. Export `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` as needed to match your database.
+Alembic and the preview use the same connection settings. The host defaults are `127.0.0.1:5432`, database `bdl_gomel`, and the default Compose user and password. Export `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` as needed to match your database.
 
 `chat_messages` stores message text, optional masking and analysis fields, and channel, author, and timestamp metadata. Replaying a Twitch message ID preserves the first stored row. `analysis_results` stores individual analysis runs linked to their original message. The preview ingests chat, and Phase 4 supplies the analysis results.
 
-Run `uv run pytest tests/test_postgres_storage.py` to apply the initial migration and test the repositories against a disposable Postgres container. Docker must be running.
+Run `uv run pytest tests/test_postgres_storage.py` to verify the Alembic upgrade, downgrade, and repository round trips against a disposable Postgres container. Docker must be running.

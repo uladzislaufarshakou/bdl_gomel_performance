@@ -2,6 +2,7 @@
 
 import asyncio
 import subprocess
+import sys
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta, timezone
@@ -32,7 +33,7 @@ from scripts import preview_twitch_chat
 
 @pytest.fixture(scope="module")
 def postgres_port() -> Iterator[str]:
-    """Apply the migration to a disposable database on a private host port."""
+    """Start a disposable database on a private host port."""
     try:
         subprocess.run(["docker", "info"], capture_output=True, check=True, timeout=15)
     except FileNotFoundError, subprocess.CalledProcessError:
@@ -81,28 +82,6 @@ def postgres_port() -> Iterator[str]:
         else:
             pytest.fail("The Postgres test container did not become ready")
 
-        migration = (
-            Path(__file__).resolve().parents[1]
-            / "migrations/001_create_chat_storage.sql"
-        )
-        subprocess.run(
-            [
-                "docker",
-                "exec",
-                "-i",
-                container_id,
-                "psql",
-                "-v",
-                "ON_ERROR_STOP=1",
-                "-U",
-                "postgres",
-                "-d",
-                "bdl_storage_test",
-            ],
-            input=migration.read_bytes(),
-            check=True,
-            timeout=10,
-        )
         address = subprocess.check_output(
             ["docker", "port", container_id, "5432/tcp"], text=True, timeout=5
         )
@@ -113,19 +92,32 @@ def postgres_port() -> Iterator[str]:
         )
 
 
-@pytest.fixture
-def postgres_env(monkeypatch: pytest.MonkeyPatch, postgres_port: str) -> None:
-    """Point the application settings at the disposable database."""
-    monkeypatch.setenv("POSTGRES_HOST", "127.0.0.1")
-    monkeypatch.setenv("POSTGRES_PORT", postgres_port)
-    monkeypatch.setenv("POSTGRES_DB", "bdl_storage_test")
-    monkeypatch.setenv("POSTGRES_USER", "postgres")
-    monkeypatch.setenv("POSTGRES_PASSWORD", "storage:test@local")
+def _alembic(*args: str) -> None:
+    """Run the same Alembic CLI used to manage the development database."""
+    subprocess.run(
+        [sys.executable, "-m", "alembic", *args],
+        cwd=Path(__file__).resolve().parents[1],
+        check=True,
+        timeout=15,
+    )
+
+
+@pytest.fixture(scope="module")
+def migrated_postgres(postgres_port: str) -> Iterator[None]:
+    """Point Alembic and the repositories at the disposable database."""
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.setenv("POSTGRES_HOST", "127.0.0.1")
+        monkeypatch.setenv("POSTGRES_PORT", postgres_port)
+        monkeypatch.setenv("POSTGRES_DB", "bdl_storage_test")
+        monkeypatch.setenv("POSTGRES_USER", "postgres")
+        monkeypatch.setenv("POSTGRES_PASSWORD", "storage:test@local")
+        _alembic("upgrade", "head")
+        yield
 
 
 @pytest.fixture
 async def repositories(
-    postgres_env: None,
+    migrated_postgres: None,
 ) -> AsyncIterator[tuple[ChatMessageRepository, PostgresAnalysisResultRepository]]:
     """Resolve both repositories from the application's Postgres provider."""
     container = make_async_container(PostgresProvider())
@@ -136,6 +128,14 @@ async def repositories(
         )
     finally:
         await container.close()
+
+
+def test_alembic_round_trip(migrated_postgres: None) -> None:
+    """Recreate the schema and compare it with the application's metadata."""
+    _alembic("check")
+    _alembic("downgrade", "base")
+    _alembic("upgrade", "head")
+    _alembic("check")
 
 
 async def test_chat_message_storage(
@@ -204,7 +204,7 @@ async def test_analysis_result_storage(
 
 
 async def test_postgres_preview(
-    postgres_env: None, monkeypatch: pytest.MonkeyPatch
+    migrated_postgres: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Read back chat persisted by the preview after its container closes."""
     message = ChatMessage.create("preview", "viewer", "preview line")
