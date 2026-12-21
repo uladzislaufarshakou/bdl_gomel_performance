@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class TwitchSettings(BaseSettings):
-    """Read the target channel from the environment or an explicit login.
+    """Require the target channel from the environment or an explicit login.
 
     Attributes:
         channel: Twitch login of a public channel, configured as
@@ -18,4 +18,4 @@ class TwitchSettings(BaseSettings):
 
     channel: Annotated[
         str, StringConstraints(to_lower=True, pattern=r"^[a-zA-Z0-9_]+$")
-    ] = "bdl_gomel"
+    ]

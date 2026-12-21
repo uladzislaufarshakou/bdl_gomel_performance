@@ -13,11 +13,15 @@ def test_settings_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     assert TwitchSettings().channel == "my_streamer"
 
 
-def test_settings_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Use the default channel when no channel is configured."""
+def test_settings_require_a_channel(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Report a missing channel when the caller provides no login."""
     monkeypatch.delenv("TWITCH_CHANNEL", raising=False)
 
-    assert TwitchSettings().channel == "bdl_gomel"
+    with pytest.raises(ValidationError) as error:
+        TwitchSettings()
+
+    assert error.value.errors()[0]["loc"] == ("channel",)
+    assert error.value.errors()[0]["type"] == "missing"
 
 
 @pytest.mark.parametrize(

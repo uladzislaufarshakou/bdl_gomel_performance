@@ -1,284 +1,284 @@
 {
   ".pre-commit-config.yaml": {
     "mtime": 1797601459.8446233,
-    "seen": 1797843066.327233,
+    "seen": 1797844125.927244,
     "ast_hash": "129b5d828fc2e775c86f16aa36e42e03",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
     "mtime": 1797603405.612621,
-    "seen": 1797843066.3272362,
+    "seen": 1797844125.927247,
     "ast_hash": "aadea430268608d1becdb2c3c73d1490",
     "semantic_hash": ""
   },
   "pyproject.toml": {
     "mtime": 1797706406.1678998,
-    "seen": 1797843066.3272371,
+    "seen": 1797844125.9272478,
     "ast_hash": "e8529c9c7a79181fd75921cf83cb73a3",
     "semantic_hash": ""
   },
   "scripts/preview_twitch_chat.py": {
     "mtime": 1797707624.9420722,
-    "seen": 1797843066.3272378,
+    "seen": 1797844125.927249,
     "ast_hash": "a868b0d12a22ad32bae7b63de3f625dd",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/__init__.py": {
     "mtime": 1797603405.61433,
-    "seen": 1797843066.3272388,
+    "seen": 1797844125.92725,
     "ast_hash": "7c5ca36423e3263c5de1ff277f0b1982",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/application/__init__.py": {
     "mtime": 1797607497.864799,
-    "seen": 1797843066.3272388,
+    "seen": 1797844125.92725,
     "ast_hash": "cf3576707583a44e8fb6b67bf7562532",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/application/ports/__init__.py": {
     "mtime": 1797608039.732512,
-    "seen": 1797843066.32724,
+    "seen": 1797844125.9272509,
     "ast_hash": "12685f1269038b3a06123cedbf2f66fe",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/application/ports/client.py": {
     "mtime": 1797608039.7314353,
-    "seen": 1797843066.32724,
+    "seen": 1797844125.927252,
     "ast_hash": "a0ea7647568378a9db9c7ad932fa018a",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/application/services/__init__.py": {
     "mtime": 1797605032.0464659,
-    "seen": 1797843066.32724,
+    "seen": 1797844125.927252,
     "ast_hash": "405170213470328f7b4028c717c38108",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/application/services/chat_ingestion_service.py": {
     "mtime": 1797607497.8928323,
-    "seen": 1797843066.327241,
+    "seen": 1797844125.927252,
     "ast_hash": "426359807b9ef7f7e56fa813141c027a",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/__init__.py": {
     "mtime": 1797604765.7075899,
-    "seen": 1797843066.327241,
+    "seen": 1797844125.927253,
     "ast_hash": "58e887da1a253981c8b876a3784dd57d",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/entities/__init__.py": {
     "mtime": 1797604765.7077136,
-    "seen": 1797843066.327242,
+    "seen": 1797844125.927253,
     "ast_hash": "ee7546265d16be295e8090120b5382b0",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/entities/analysis_result.py": {
     "mtime": 1797604765.7078326,
-    "seen": 1797843066.327242,
+    "seen": 1797844125.927254,
     "ast_hash": "43555b6b25b6ed2193c61824fdf6a1ec",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/entities/chat_message.py": {
     "mtime": 1797607538.1271763,
-    "seen": 1797843066.327243,
+    "seen": 1797844125.927254,
     "ast_hash": "0d6d6d37df605e34115c53fd39da5c7d",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/repositories/__init__.py": {
     "mtime": 1797604765.7080555,
-    "seen": 1797843066.327243,
+    "seen": 1797844125.9272552,
     "ast_hash": "0a48cf37e9211d253e24dfc8b61dbf33",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/repositories/chat_message_repository.py": {
     "mtime": 1797604765.7081623,
-    "seen": 1797843066.327243,
+    "seen": 1797844125.9272552,
     "ast_hash": "458ea381aec53ae571e5e41b93bb8a1d",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/services/__init__.py": {
     "mtime": 1797604765.7082639,
-    "seen": 1797843066.327244,
+    "seen": 1797844125.927256,
     "ast_hash": "2b936a722625924e5dcd4edf4397789d",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/services/bad_word_masker.py": {
     "mtime": 1797604765.7083642,
-    "seen": 1797843066.327244,
+    "seen": 1797844125.927256,
     "ast_hash": "3066f2b8e7f3a55ce80cf869f8177616",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/services/llm_provider.py": {
     "mtime": 1797604765.7084637,
-    "seen": 1797843066.327245,
+    "seen": 1797844125.927257,
     "ast_hash": "a2ec0acdd1104215f2db767889e583a0",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/value_objects/__init__.py": {
     "mtime": 1797604765.7085743,
-    "seen": 1797843066.327245,
+    "seen": 1797844125.927257,
     "ast_hash": "e2ea5d9d561ae35de9fa37ab1604a0aa",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/value_objects/topic.py": {
     "mtime": 1797604765.7086732,
-    "seen": 1797843066.3272462,
+    "seen": 1797844125.927258,
     "ast_hash": "5f645cee33cec945bb57b5a60bb6d5d4",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/value_objects/toxicity_level.py": {
     "mtime": 1797604765.7087765,
-    "seen": 1797843066.3272462,
+    "seen": 1797844125.927258,
     "ast_hash": "544b49ee97b9387779abf459a6da5d8f",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/infrastructure/__init__.py": {
     "mtime": 1797842889.697267,
-    "seen": 1797843066.3272471,
+    "seen": 1797844125.927259,
     "ast_hash": "9e95da428f426bf327bd49edc1a97738",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/infrastructure/twitch/__init__.py": {
     "mtime": 1797842889.6970708,
-    "seen": 1797843066.3272471,
+    "seen": 1797844125.927259,
     "ast_hash": "4bfad171f47d80d679b258c65c5a155b",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/infrastructure/twitch/twitch_client.py": {
     "mtime": 1797842977.8335187,
-    "seen": 1797843066.3272471,
+    "seen": 1797844125.927259,
     "ast_hash": "8f04021463a21c08dd1f131477a979af",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/infrastructure/twitch/twitch_message_mapper.py": {
     "mtime": 1797842889.6962438,
-    "seen": 1797843066.3272479,
+    "seen": 1797844125.92726,
     "ast_hash": "da246ebfd760ed731d1e8a50c7ed9288",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/infrastructure/twitch/twitch_settings.py": {
-    "mtime": 1797842860.9344332,
-    "seen": 1797843066.3272479,
-    "ast_hash": "ec1ba51271ededc22080b4f3f6a4fbc1",
+    "mtime": 1797844040.9811761,
+    "seen": 1797844125.92726,
+    "ast_hash": "b260b418aff601960d8cbc0dc02a1fd9",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/logging.py": {
     "mtime": 1797603405.6146016,
-    "seen": 1797843066.3272488,
+    "seen": 1797844125.9272609,
     "ast_hash": "70284199e066173eb1fca74498dda0e0",
     "semantic_hash": ""
   },
   "tests/__init__.py": {
     "mtime": 1797603405.6149464,
-    "seen": 1797843066.3272488,
+    "seen": 1797844125.9272609,
     "ast_hash": "01beae698f166883424a50f2ac09e847",
     "semantic_hash": ""
   },
   "tests/conftest.py": {
     "mtime": 1797603405.6152072,
-    "seen": 1797843066.32725,
+    "seen": 1797844125.927262,
     "ast_hash": "c17714c23076c0f0e453b95124f8d8ad",
     "semantic_hash": ""
   },
   "tests/test_chat_ingestion_service.py": {
     "mtime": 1797607538.142568,
-    "seen": 1797843066.32725,
+    "seen": 1797844125.927262,
     "ast_hash": "684b7e93c9d0eebe081ffbccb7e8c4ef",
     "semantic_hash": ""
   },
   "tests/test_logging.py": {
     "mtime": 1797603405.6154103,
-    "seen": 1797843066.32725,
+    "seen": 1797844125.927263,
     "ast_hash": "8ef04f335c63708bac4dcb184e9c1085",
     "semantic_hash": ""
   },
   "tests/test_twitch_client.py": {
     "mtime": 1797843001.0511491,
-    "seen": 1797843066.327251,
+    "seen": 1797844125.927263,
     "ast_hash": "3ee436f933329fe9759b64d1a61a53cc",
     "semantic_hash": ""
   },
   "tests/test_twitch_message_mapper.py": {
     "mtime": 1797842977.8331811,
-    "seen": 1797843066.327251,
+    "seen": 1797844125.927264,
     "ast_hash": "41b0aa7effcce3603b33b7dbe6b69213",
     "semantic_hash": ""
   },
   "tests/test_twitch_settings.py": {
-    "mtime": 1797842977.8331668,
-    "seen": 1797843066.327252,
-    "ast_hash": "909282b63967d87acdf7a0ce3ea6d5f6",
+    "mtime": 1797844040.9818347,
+    "seen": 1797844125.927264,
+    "ast_hash": "d0fdbc2be37171773c574845b1d56fb8",
     "semantic_hash": ""
   },
   "AGENTS.md": {
     "mtime": 1797608039.734099,
-    "seen": 1797843066.327252,
+    "seen": 1797844125.927264,
     "ast_hash": "db2f1ab27a84ae247c816283acd44562",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
     "mtime": 1797608039.734394,
-    "seen": 1797843066.327253,
+    "seen": 1797844125.927265,
     "ast_hash": "8d0a8836b83698dacd82f96f5b596ea4",
     "semantic_hash": ""
   },
   "README.md": {
     "mtime": 1797601459.8455708,
-    "seen": 1797843066.327253,
+    "seen": 1797844125.927265,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
   "ai/main/PROJECT.md": {
     "mtime": 1797842889.697662,
-    "seen": 1797843066.327253,
+    "seen": 1797844125.9272661,
     "ast_hash": "0b8236dc9e2f6ba064d33de30b1e2ae3",
     "semantic_hash": ""
   },
   "ai/main/RULES.md": {
     "mtime": 1797842889.6978264,
-    "seen": 1797843066.327254,
+    "seen": 1797844125.9272661,
     "ast_hash": "fd332bca19ba420c3e549a5f7e364883",
     "semantic_hash": ""
   },
   "ai/skills/README.md": {
     "mtime": 1797842889.6980653,
-    "seen": 1797843066.327254,
+    "seen": 1797844125.927267,
     "ast_hash": "9dce7c0d655706c7fe8475b4a4b004f0",
     "semantic_hash": ""
   },
   "ai/skills/caveman.md": {
     "mtime": 1797601459.8497267,
-    "seen": 1797843066.327255,
+    "seen": 1797844125.927267,
     "ast_hash": "544fa62d3d417a72e1911309680ff35b",
     "semantic_hash": ""
   },
   "ai/skills/rtk.md": {
     "mtime": 1797601459.8499947,
-    "seen": 1797843066.327255,
+    "seen": 1797844125.927268,
     "ast_hash": "32f3aad7dff4e4f11b79de85a4fc5856",
     "semantic_hash": ""
   },
   "ai/skills/step-develop.md": {
     "mtime": 1797842889.6982386,
-    "seen": 1797843066.327256,
+    "seen": 1797844125.927268,
     "ast_hash": "a4c8ef84024d3e118be6fb535fa5900a",
     "semantic_hash": ""
   },
   "docs/PLAN.md": {
     "mtime": 1797842934.7507555,
-    "seen": 1797843066.327256,
+    "seen": 1797844125.9272692,
     "ast_hash": "6531657ac5922ff480a6eed99110f6e1",
     "semantic_hash": ""
   },
   "docs/REQUIREMENTS.md": {
     "mtime": 1797842934.75031,
-    "seen": 1797843066.3272572,
+    "seen": 1797844125.9272692,
     "ast_hash": "284e9ffb247468cd2c2f78f67a39d3f0",
     "semantic_hash": ""
   },
   "docs/TWITCH_SETUP.md": {
-    "mtime": 1797842934.7834368,
-    "seen": 1797843066.3272572,
-    "ast_hash": "52d848d02b55aeacc992e4cef6d053ac",
+    "mtime": 1797844040.9822905,
+    "seen": 1797844125.92727,
+    "ast_hash": "7c9587ad0962e4dc198787c0621e7d0f",
     "semantic_hash": ""
   }
 }

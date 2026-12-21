@@ -1,17 +1,17 @@
 # Graph Report - bdl_gomel_performance  (2026-12-21)
 
 ## Corpus Check
-- 47 files · ~9,137 words
+- 47 files · ~9,145 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 5, .example 1, .lock 1)
 
 ## Summary
-- 438 nodes · 694 edges · 22 communities (16 shown, 6 thin omitted)
+- 438 nodes · 695 edges · 22 communities (16 shown, 6 thin omitted)
 - Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 73 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `039dfa1f`
+- Built from commit: `d16a77df`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,9 +22,9 @@
 - environment
 - IClient
 - TwitchClient
-- TwitchSettings
-- preview_twitch_chat.py
 - logging.py
+- preview_twitch_chat.py
+- TwitchSettings
 - Implementation Plan — bdl-gomel-performance
 - Rules for AI agents — bdl-gomel-performance
 - healthcheck
@@ -89,17 +89,17 @@ Nodes (21): Active phase, AI Agent Documentation — bdl-gomel-performance, Comm
 Cohesion: 0.10
 Nodes (8): How to run (the step-develop flow), Output expected, Purpose, Related, Skill: step-develop, When to invoke, MessageHandler, TwitchClient
 
-### Community 6 - "TwitchSettings"
-Cohesion: 0.09
-Nodes (5): TwitchSettings, _reset_logging(), test_settings_defaults(), test_settings_from_env(), test_settings_reject_invalid_logins()
+### Community 6 - "logging.py"
+Cohesion: 0.12
+Nodes (6): configure_logging(), get_logger(), _reset_logging(), test_configure_logging_json_output(), test_get_logger_returns_bound_logger(), test_log_level_filters_messages()
 
 ### Community 7 - "preview_twitch_chat.py"
 Cohesion: 0.11
 Nodes (4): main(), _preview(), PreviewRepository, _print_message()
 
-### Community 8 - "logging.py"
-Cohesion: 0.15
-Nodes (5): configure_logging(), get_logger(), test_configure_logging_json_output(), test_get_logger_returns_bound_logger(), test_log_level_filters_messages()
+### Community 8 - "TwitchSettings"
+Cohesion: 0.12
+Nodes (4): TwitchSettings, test_settings_from_env(), test_settings_reject_invalid_logins(), test_settings_require_a_channel()
 
 ### Community 9 - "Implementation Plan — bdl-gomel-performance"
 Cohesion: 0.15
@@ -146,7 +146,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `ChatMessage` be split into smaller, more focused modules?**
   _Cohesion score 0.05325140809011777 - nodes in this community are weakly interconnected._
 - **Why does `IClient` connect `IClient` to `ChatMessage`, `test_twitch_client.py`, `TwitchClient`, `Implementation Plan — bdl-gomel-performance`, `Rules for AI agents — bdl-gomel-performance`?**
-  _High betweenness centrality (0.156) - this node is a cross-community bridge._
+  _High betweenness centrality (0.155) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `IClient` (e.g. with `How to work here` and `Architecture (Clean Architecture + OOP)`) actually correct?**
   _`IClient` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **Should `test_twitch_client.py` be split into smaller, more focused modules?**

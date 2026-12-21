@@ -6,7 +6,7 @@ Run this from the project root using the login from a public Twitch channel URL.
 uv run python scripts/preview_twitch_chat.py streamer_login
 ```
 
-The preview opens a read-only guest IRC session over a secure WebSocket. The only input is the channel login. For application runners that construct `TwitchSettings()`, `TWITCH_CHANNEL` sets the default channel through the environment.
+The preview opens a read-only guest IRC session over a secure WebSocket. The only input is the channel login. Application runners can pass `channel` to `TwitchSettings` or set the required login through `TWITCH_CHANNEL`.
 
 Wait for `twitch_irc_joined`. New messages appear as they are sent. If the channel is quiet, send a message from Twitch and look for the matching line in your terminal. Press Ctrl+C to stop.
 
