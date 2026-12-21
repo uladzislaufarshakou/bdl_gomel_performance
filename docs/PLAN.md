@@ -6,8 +6,8 @@ Trunk = `master`. Work is done on `feature/...`, `fix/...`, or `docs/...` branch
 **Goal:** Make the repo buildable, testable, and lintable; set up the docs skeleton.
 
 Deliverables:
-- `pyproject.toml`: project metadata, runtime dependencies (fastapi, pydantic, pydantic-settings, asyncpg, sqlalchemy[asyncio], dishka, streamlit, twitchio/irc, structlog, pandas, etc.), dev dependencies (ruff, pytest, pytest-asyncio, pytest-cov).
-- `.env.example` with all required variables (Twitch Client ID/OAuth, OpenAI key, Nvidia Nemotron key, OpenAI-compatible endpoint URL, Postgres/Redis DSNs).
+- `pyproject.toml`: project metadata, runtime dependencies (fastapi, pydantic, pydantic-settings, asyncpg, sqlalchemy[asyncio], dishka, streamlit, aiohttp, structlog, pandas, etc.), dev dependencies (ruff, pytest, pytest-asyncio, pytest-cov).
+- `.env.example` with settings for the Twitch channel, LLM providers, and Postgres/Redis.
 - `docker-compose.yml`: base services — Postgres, Redis, API (FastAPI), worker, web (Streamlit). Airflow service added in Phase 6 if 3.14-compatible.
 - Dockerfiles for `api`, `worker`, `web` (Python 3.14).
 - Logging setup: `structlog` JSON logging to stdout for all services.
@@ -31,18 +31,25 @@ Deliverables (1 class per file, Google docstrings, full type hints):
 Definition of done: domain package imports without infrastructure; `pytest` collection passes (0 tests yet).
 
 ## Phase 2 — Twitch ingestion
-**Goal:** Async real-time chat collection from any streamer.
+**Goal** — Receive live chat from a configured public Twitch channel.
+
+Implemented and validated in [PR #6](https://github.com/uladzislaufarshakou/bdl_gomel_performance/pull/6).
 
 Deliverables:
-- `infrastructure/twitch/twitch_client.py` — async Twitch IRC client (`TwitchClient`), channel configuration, reconnection handling.
-- `infrastructure/twitch/twitch_auth.py` — `TwitchAuth` (Client ID + OAuth token handling; student registration guide in docs).
-- `infrastructure/twitch/twitch_message_mapper.py` — maps raw IRC messages to `ChatMessage` entities.
-- Application service `application/services/chat_ingestion_service.py` — orchestrates ingestion, publishes to Redis/Postgres.
+- `application/ports/client.py` — `IClient` interface for receiving chat messages from a configured channel.
+- `infrastructure/twitch/twitch_client.py` — reads public chat as an IRC guest over a secure WebSocket and rejoins after a disconnect.
+- `infrastructure/twitch/twitch_settings.py` — requires an explicit channel login. See the [Twitch preview guide](TWITCH_SETUP.md).
+- `infrastructure/twitch/twitch_message_mapper.py` — maps IRC chat messages to `ChatMessage` entities.
+- `application/services/chat_ingestion_service.py` — saves messages through `ChatMessageRepository` and forwards them to the configured publish callback.
+- `logging.py` — supplies a shared app-scoped JSON logger through Dishka.
+- `scripts/preview_twitch_chat.py` — wires the ingestion service, in-memory repository, and terminal publisher through Dishka.
 
-Definition of done: can connect to a Twitch channel (with provided credentials) and persist sample messages.
+The terminal preview received live messages from `#summit1g`. Loopback tests covered guest connection, reconnection, duplicate handling, and delivery to the repository and publisher.
 
 ## Phase 3 — Storage layer
 **Goal:** Persist messages and analysis results in Postgres.
+
+Start after PR #6 lands on `master`. Implement the Postgres repository behind the interface exercised by the Phase 2 preview.
 
 Deliverables:
 - `infrastructure/postgres/database.py` — async engine/session factory (`asyncpg` via SQLAlchemy asyncio or asyncpg directly).
@@ -112,7 +119,7 @@ Definition of done: graph artifact present under `/ai/main/`; `AGENTS.md` still 
 **Goal:** Human-readable docs for students and presenters (after approval of each phase).
 
 Deliverables (in `/docs/`, per feature branch after review+test+approve):
-- Setup guide (clone, `.env`, Twitch credentials registration, `docker compose up`).
+- Setup guide (clone, `.env`, choose a Twitch channel, `docker compose up`).
 - Architecture overview.
 - How to run the demo / presentation script.
 - Troubleshooting.

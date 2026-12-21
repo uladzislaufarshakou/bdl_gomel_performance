@@ -14,6 +14,7 @@ Mandatory conventions. Read before writing or modifying code.
 - Non-Airflow code follows **Clean Architecture + OOP style**.
 - Dependency injection via **Dishka**.
 - **~1 class per file** in Clean OOP parts (`domain/`, `infrastructure/`, `application/`).
+- Prefix interface class names with `I`. Name the module after the base name in snake_case. For example, define `IClient` in `application/ports/client.py` and name the concrete adapter `TwitchClient`.
 - Document every public module/class/function with **Google-format docstrings**.
 - Every `__init__.py` must have a package-level Google-format docstring and `__all__: list = []` populated with exported names.
 - Use **type hints everywhere** (functions, methods, attributes, return types).
@@ -21,7 +22,7 @@ Mandatory conventions. Read before writing or modifying code.
 ## Commit messages
 - Imperative style, 1–3 sentences.
 - Start with a capital letter, end with a period.
-- Example: `Add async Twitch IRC client with reconnection handling.` (not "Added ...")
+- Example: `Add Twitch IRC client with reconnection handling.`
 
 ## Git flow
 - Trunk = `master`.
