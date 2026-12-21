@@ -31,20 +31,25 @@ Deliverables (1 class per file, Google docstrings, full type hints):
 Definition of done: domain package imports without infrastructure; `pytest` collection passes (0 tests yet).
 
 ## Phase 2 — Twitch ingestion
-**Goal:** Async real-time chat collection from any streamer.
+**Goal** — Receive live chat from a configured public Twitch channel.
+
+Implemented and validated in [PR #6](https://github.com/uladzislaufarshakou/bdl_gomel_performance/pull/6).
 
 Deliverables:
 - `application/ports/client.py` — `IClient` interface for receiving chat messages from a configured channel.
-- `infrastructure/twitch/twitch_client.py` — joins public Twitch chat as an IRC guest over a secure WebSocket and handles reconnection.
-- `infrastructure/twitch/twitch_settings.py` — loads the channel login with Pydantic Settings. See the [Twitch preview guide](TWITCH_SETUP.md).
+- `infrastructure/twitch/twitch_client.py` — reads public chat as an IRC guest over a secure WebSocket and rejoins after a disconnect.
+- `infrastructure/twitch/twitch_settings.py` — requires an explicit channel login. See the [Twitch preview guide](TWITCH_SETUP.md).
 - `infrastructure/twitch/twitch_message_mapper.py` — maps IRC chat messages to `ChatMessage` entities.
-- Application service `application/services/chat_ingestion_service.py` — orchestrates ingestion, publishes to Redis/Postgres.
-- `scripts/preview_twitch_chat.py` — wires the ingestion service, in-memory repository, and shared logger through Dishka for a live terminal preview.
+- `application/services/chat_ingestion_service.py` — saves messages through `ChatMessageRepository` and forwards them to the configured publish callback.
+- `logging.py` — supplies a shared app-scoped JSON logger through Dishka.
+- `scripts/preview_twitch_chat.py` — wires the ingestion service, in-memory repository, and terminal publisher through Dishka.
 
-Definition of done: can join a public Twitch chat as a guest and persist sample messages.
+The terminal preview received live messages from `#summit1g`. Loopback tests covered guest connection, reconnection, duplicate handling, and delivery to the repository and publisher.
 
 ## Phase 3 — Storage layer
 **Goal:** Persist messages and analysis results in Postgres.
+
+Start after PR #6 lands on `master`. Implement the Postgres repository behind the interface exercised by the Phase 2 preview.
 
 Deliverables:
 - `infrastructure/postgres/database.py` — async engine/session factory (`asyncpg` via SQLAlchemy asyncio or asyncpg directly).
