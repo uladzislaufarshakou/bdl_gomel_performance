@@ -8,7 +8,8 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from bdl_gomel_performance.domain import AnalysisResult, Topic, ToxicityLevel
-from bdl_gomel_performance.infrastructure.postgres.models import analysis_results
+
+from .models import analysis_results
 
 
 class PostgresAnalysisResultRepository:

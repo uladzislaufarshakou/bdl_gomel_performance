@@ -10,7 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from sqlalchemy.sql import Select
 
 from bdl_gomel_performance.domain import ChatMessage, ChatMessageRepository, Topic
-from bdl_gomel_performance.infrastructure.postgres.models import chat_messages
+
+from .models import chat_messages
 
 
 class PostgresChatMessageRepository(ChatMessageRepository):

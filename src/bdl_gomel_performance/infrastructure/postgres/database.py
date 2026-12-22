@@ -3,9 +3,7 @@
 from sqlalchemy import URL
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
-from bdl_gomel_performance.infrastructure.postgres.postgres_settings import (
-    PostgresSettings,
-)
+from .postgres_settings import PostgresSettings
 
 
 def create_postgres_engine(settings: PostgresSettings) -> AsyncEngine:

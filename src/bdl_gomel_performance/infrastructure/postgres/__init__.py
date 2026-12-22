@@ -1,20 +1,11 @@
 """Postgres adapters and connection setup for chat storage."""
 
-from bdl_gomel_performance.infrastructure.postgres.analysis_result_repository import (
-    PostgresAnalysisResultRepository,
-)
-from bdl_gomel_performance.infrastructure.postgres.database import (
-    create_postgres_engine,
-)
-from bdl_gomel_performance.infrastructure.postgres.postgres_provider import (
-    PostgresProvider,
-)
-from bdl_gomel_performance.infrastructure.postgres.postgres_settings import (
-    PostgresSettings,
-)
-from bdl_gomel_performance.infrastructure.postgres.repository import (
-    PostgresChatMessageRepository,
-)
+from .analysis_result_repository import PostgresAnalysisResultRepository
+from .database import create_postgres_engine
+from .models import metadata
+from .postgres_provider import PostgresProvider
+from .postgres_settings import PostgresSettings
+from .repository import PostgresChatMessageRepository
 
 __all__: list = [
     "PostgresAnalysisResultRepository",
@@ -22,4 +13,5 @@ __all__: list = [
     "PostgresProvider",
     "PostgresSettings",
     "create_postgres_engine",
+    "metadata",
 ]

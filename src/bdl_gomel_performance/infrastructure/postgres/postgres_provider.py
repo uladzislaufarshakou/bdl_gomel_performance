@@ -6,18 +6,11 @@ from dishka import Provider, Scope, provide
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from bdl_gomel_performance.domain import ChatMessageRepository
-from bdl_gomel_performance.infrastructure.postgres.analysis_result_repository import (
-    PostgresAnalysisResultRepository,
-)
-from bdl_gomel_performance.infrastructure.postgres.database import (
-    create_postgres_engine,
-)
-from bdl_gomel_performance.infrastructure.postgres.postgres_settings import (
-    PostgresSettings,
-)
-from bdl_gomel_performance.infrastructure.postgres.repository import (
-    PostgresChatMessageRepository,
-)
+
+from .analysis_result_repository import PostgresAnalysisResultRepository
+from .database import create_postgres_engine
+from .postgres_settings import PostgresSettings
+from .repository import PostgresChatMessageRepository
 
 
 class PostgresProvider(Provider):
