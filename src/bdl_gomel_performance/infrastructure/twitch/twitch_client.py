@@ -16,12 +16,11 @@ from aiohttp import (
 )
 from structlog.typing import FilteringBoundLogger
 
-from bdl_gomel_performance.application.ports import IClient
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper import (
-    TwitchMessageMapper,
-)
-from bdl_gomel_performance.infrastructure.twitch.twitch_settings import TwitchSettings
+from bdl_gomel_performance.application import IClient
+from bdl_gomel_performance.domain import ChatMessage
+
+from .twitch_message_mapper import TwitchMessageMapper
+from .twitch_settings import TwitchSettings
 
 type MessageHandler = Callable[[ChatMessage], Awaitable[None]]
 

@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 from uuid import UUID
 
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
+from ..entities import ChatMessage
 
 
 class ChatMessageRepository(ABC):

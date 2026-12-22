@@ -17,6 +17,7 @@ Mandatory conventions. Read before writing or modifying code.
 - Prefix interface class names with `I`. Name the module after the base name in snake_case. For example, define `IClient` in `application/ports/client.py` and name the concrete adapter `TwitchClient`.
 - Document every public module/class/function with **Google-format docstrings**.
 - Every `__init__.py` must have a package-level Google-format docstring and `__all__: list = []` populated with exported names.
+- Use public package exports for imports across layers and in entry points. Use short relative imports between modules and subpackages within a layer.
 - Use **type hints everywhere** (functions, methods, attributes, return types).
 
 ## Commit messages

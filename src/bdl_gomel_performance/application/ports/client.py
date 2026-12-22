@@ -3,7 +3,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable
 
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
+from bdl_gomel_performance.domain import ChatMessage
 
 
 class IClient(ABC):

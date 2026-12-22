@@ -10,11 +10,9 @@ from typing import Any
 
 from structlog.typing import FilteringBoundLogger
 
-from bdl_gomel_performance.application.ports import IClient
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.domain.repositories.chat_message_repository import (
-    ChatMessageRepository,
-)
+from bdl_gomel_performance.domain import ChatMessage, ChatMessageRepository
+
+from ..ports import IClient
 
 
 class ChatIngestionService:

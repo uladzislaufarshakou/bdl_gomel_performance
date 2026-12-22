@@ -6,14 +6,8 @@ from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
 
-from bdl_gomel_performance.application.ports import IClient
-from bdl_gomel_performance.application.services.chat_ingestion_service import (
-    ChatIngestionService,
-)
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.domain.repositories.chat_message_repository import (
-    ChatMessageRepository,
-)
+from bdl_gomel_performance.application import ChatIngestionService, IClient
+from bdl_gomel_performance.domain import ChatMessage, ChatMessageRepository
 
 
 @pytest.fixture

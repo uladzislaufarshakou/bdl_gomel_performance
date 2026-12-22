@@ -6,6 +6,7 @@ abstractions the application layer depends on; infrastructure adapters
 implement them.
 """
 
-from bdl_gomel_performance.application.ports import IClient
+from .ports import IClient
+from .services import ChatIngestionService
 
-__all__: list = ["IClient"]
+__all__: list = ["ChatIngestionService", "IClient"]

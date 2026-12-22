@@ -10,8 +10,7 @@ from dishka import Provider, Scope, make_async_container, provide
 from sqlalchemy.exc import SQLAlchemyError
 from structlog.typing import FilteringBoundLogger
 
-from bdl_gomel_performance.application.ports import IClient
-from bdl_gomel_performance.application.services import ChatIngestionService
+from bdl_gomel_performance.application import ChatIngestionService, IClient
 from bdl_gomel_performance.domain import ChatMessage, ChatMessageRepository
 from bdl_gomel_performance.infrastructure.postgres import PostgresProvider
 from bdl_gomel_performance.infrastructure.twitch import TwitchClient, TwitchSettings
