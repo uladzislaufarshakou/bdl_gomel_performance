@@ -1,7 +1,7 @@
 """Chat ingestion application service.
 
-Receives chat messages from the configured client, persists them via the chat
-message repository, and publishes them to Redis for the API and web layers.
+Receives chat from the configured client, stores it through the chat message
+repository, and forwards stored messages to the configured publisher.
 """
 
 from collections.abc import Awaitable, Callable
@@ -21,8 +21,8 @@ class ChatIngestionService:
     Attributes:
         client: Chat client for the configured channel.
         repository: Persistence adapter for chat messages.
-        publish: Optional async callback ``publish(channel, message)`` used
-            to broadcast messages to Redis pub/sub.
+        publish: Optional async callback ``publish(channel, message)`` invoked
+            after the message is persisted.
         logger: Structured logger supplied by the application container.
     """
 
@@ -66,16 +66,16 @@ class ChatIngestionService:
         Args:
             message: Domain message received from the chat client.
         """
-        await self._repository.add(message)
+        stored_message = await self._repository.add(message)
         self._logger.debug(
             "message_persisted",
-            streamer=message.streamer,
-            author=message.author,
-            message_id=str(message.message_id),
+            streamer=stored_message.streamer,
+            author=stored_message.author,
+            message_id=str(stored_message.message_id),
         )
 
         if self._publish is not None:
-            await self._publish(f"chat:{message.streamer}", message)
+            await self._publish(f"chat:{stored_message.streamer}", stored_message)
 
     @staticmethod
     def serialize_message(message: ChatMessage) -> dict[str, Any]:

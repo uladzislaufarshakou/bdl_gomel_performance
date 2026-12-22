@@ -27,14 +27,19 @@ class PostgresChatMessageRepository(ChatMessageRepository):
             insert(chat_messages)
             .values(asdict(message))
             .on_conflict_do_nothing(index_elements=[chat_messages.c.message_id])
-        )
-        query = select(chat_messages).where(
-            chat_messages.c.message_id == message.message_id
+            .returning(chat_messages)
         )
         async with self._engine.begin() as connection:
-            await connection.execute(statement)
-            result = await connection.execute(query)
-            return self._to_message(result.mappings().one())
+            result = await connection.execute(statement)
+            row = result.mappings().one_or_none()
+            if row is None:
+                # Read again after the conflicting insert has committed.
+                query = select(chat_messages).where(
+                    chat_messages.c.message_id == message.message_id
+                )
+                result = await connection.execute(query)
+                row = result.mappings().one()
+            return self._to_message(row)
 
     async def get_by_id(self, message_id: UUID) -> ChatMessage | None:
         """Find a message by ID, returning None when it is absent."""

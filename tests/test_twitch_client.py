@@ -109,10 +109,14 @@ async def test_guest_ingestion(twitch: TwitchIrcServer, logger: Mock) -> None:
     repository = MagicMock(spec=ChatMessageRepository)
     published: asyncio.Queue[ChatMessage] = asyncio.Queue()
 
+    async def save(message: ChatMessage) -> ChatMessage:
+        return message
+
     async def publish(channel: str, message: ChatMessage) -> None:
         assert channel == "chat:streamer"
         published.put_nowait(message)
 
+    repository.add.side_effect = save
     service = ChatIngestionService(client, repository, publish=publish, logger=logger)
     run = asyncio.create_task(service.start())
     try:

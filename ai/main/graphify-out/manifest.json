@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "docker-compose.yml": {
-    "mtime": 1797603405.612621,
-    "seen": 1797850875.581344,
-    "ast_hash": "aadea430268608d1becdb2c3c73d1490",
+    "mtime": 1797938312.9524446,
+    "seen": 1797938354.5051572,
+    "ast_hash": "26d4ca35eda064f0fbb4f44fc4e370cf",
     "semantic_hash": ""
   },
   "pyproject.toml": {
@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/application/services/chat_ingestion_service.py": {
-    "mtime": 1797931058.136547,
-    "seen": 1797931096.621971,
-    "ast_hash": "ac4911a089c9c8bd46dd797abf73355a",
+    "mtime": 1797938312.9528425,
+    "seen": 1797938354.505186,
+    "ast_hash": "ded8316d7bfc62510e400460bd4ade68",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/domain/__init__.py": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "tests/test_chat_ingestion_service.py": {
-    "mtime": 1797931058.1414256,
-    "seen": 1797931096.621984,
-    "ast_hash": "a36a797d1c2a8c70bd30ff912f9a4ef5",
+    "mtime": 1797938266.9116871,
+    "seen": 1797938354.505204,
+    "ast_hash": "47e64fff6fcb3073f1ba7d25634531a8",
     "semantic_hash": ""
   },
   "tests/test_logging.py": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "tests/test_twitch_client.py": {
-    "mtime": 1797931058.141675,
-    "seen": 1797931096.6219862,
-    "ast_hash": "8e16506cd71d0f79750b69c0fb122323",
+    "mtime": 1797938266.9120402,
+    "seen": 1797938354.505206,
+    "ast_hash": "04053f1e41122f5f2f9144ece01f6644",
     "semantic_hash": ""
   },
   "tests/test_twitch_message_mapper.py": {
@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/infrastructure/postgres/analysis_result_repository.py": {
-    "mtime": 1797930733.4022353,
-    "seen": 1797930767.70842,
-    "ast_hash": "76093afe7bf2ee5d7d7a7d9b3cf9704d",
+    "mtime": 1797938266.910115,
+    "seen": 1797938354.505196,
+    "ast_hash": "70ac5e7c2cc2d8276adafd9bb6447cb0",
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/infrastructure/postgres/database.py": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "src/bdl_gomel_performance/infrastructure/postgres/repository.py": {
-    "mtime": 1797930733.4019914,
-    "seen": 1797930767.708422,
-    "ast_hash": "75a9bc8712077a4c7979e93ecebb36ed",
+    "mtime": 1797938266.909881,
+    "seen": 1797938354.5051992,
+    "ast_hash": "a0b67b9c96315730041b4337a9efd32e",
     "semantic_hash": ""
   },
   "tests/test_postgres_storage.py": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "docs/POSTGRES_SETUP.md": {
-    "mtime": 1797853907.1684942,
-    "seen": 1797853973.971763,
-    "ast_hash": "9373369a783d91259c29b6dc4c66a8dc",
+    "mtime": 1797938266.9114447,
+    "seen": 1797938354.505213,
+    "ast_hash": "7943c5ecc21a27cfcd43891e44f52351",
     "semantic_hash": ""
   },
   "migrations/env.py": {

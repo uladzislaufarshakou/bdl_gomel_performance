@@ -34,14 +34,18 @@ class PostgresAnalysisResultRepository:
                 provider=result.provider,
             )
             .on_conflict_do_nothing(index_elements=[analysis_results.c.result_id])
-        )
-        query = select(analysis_results).where(
-            analysis_results.c.result_id == result.result_id
+            .returning(analysis_results)
         )
         async with self._engine.begin() as connection:
-            await connection.execute(statement)
-            saved = await connection.execute(query)
-            return self._to_result(saved.mappings().one())
+            saved = await connection.execute(statement)
+            row = saved.mappings().one_or_none()
+            if row is None:
+                query = select(analysis_results).where(
+                    analysis_results.c.result_id == result.result_id
+                )
+                saved = await connection.execute(query)
+                row = saved.mappings().one()
+            return self._to_result(row)
 
     async def get_by_id(self, result_id: UUID) -> AnalysisResult | None:
         """Find a result by ID, returning None when it is absent."""
