@@ -6,13 +6,11 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy.engine import Connection
 
-from bdl_gomel_performance.infrastructure.postgres.database import (
+from bdl_gomel_performance.infrastructure.postgres import (
+    PostgresSettings,
     create_postgres_engine,
 )
 from bdl_gomel_performance.infrastructure.postgres.models import metadata
-from bdl_gomel_performance.infrastructure.postgres.postgres_settings import (
-    PostgresSettings,
-)
 
 if context.config.config_file_name is not None:
     fileConfig(context.config.config_file_name, disable_existing_loggers=False)

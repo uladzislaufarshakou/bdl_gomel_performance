@@ -7,9 +7,7 @@ from sqlalchemy import RowMapping, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from bdl_gomel_performance.domain.entities.analysis_result import AnalysisResult
-from bdl_gomel_performance.domain.value_objects.topic import Topic
-from bdl_gomel_performance.domain.value_objects.toxicity_level import ToxicityLevel
+from bdl_gomel_performance.domain import AnalysisResult, Topic, ToxicityLevel
 from bdl_gomel_performance.infrastructure.postgres.models import analysis_results
 
 

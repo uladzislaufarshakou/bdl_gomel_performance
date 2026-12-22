@@ -14,17 +14,15 @@ import pytest
 from dishka import make_async_container
 from sqlalchemy.exc import IntegrityError
 
-from bdl_gomel_performance.domain.entities.analysis_result import AnalysisResult
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.domain.repositories.chat_message_repository import (
+from bdl_gomel_performance.domain import (
+    AnalysisResult,
+    ChatMessage,
     ChatMessageRepository,
+    Topic,
+    ToxicityLevel,
 )
-from bdl_gomel_performance.domain.value_objects.topic import Topic
-from bdl_gomel_performance.domain.value_objects.toxicity_level import ToxicityLevel
-from bdl_gomel_performance.infrastructure.postgres.analysis_result_repository import (
+from bdl_gomel_performance.infrastructure.postgres import (
     PostgresAnalysisResultRepository,
-)
-from bdl_gomel_performance.infrastructure.postgres.postgres_provider import (
     PostgresProvider,
 )
 from bdl_gomel_performance.infrastructure.twitch import TwitchClient, TwitchSettings

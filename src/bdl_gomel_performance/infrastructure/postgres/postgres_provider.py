@@ -5,9 +5,7 @@ from collections.abc import AsyncIterator
 from dishka import Provider, Scope, provide
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from bdl_gomel_performance.domain.repositories.chat_message_repository import (
-    ChatMessageRepository,
-)
+from bdl_gomel_performance.domain import ChatMessageRepository
 from bdl_gomel_performance.infrastructure.postgres.analysis_result_repository import (
     PostgresAnalysisResultRepository,
 )

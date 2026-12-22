@@ -11,16 +11,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from structlog.typing import FilteringBoundLogger
 
 from bdl_gomel_performance.application.ports import IClient
-from bdl_gomel_performance.application.services.chat_ingestion_service import (
-    ChatIngestionService,
-)
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.domain.repositories.chat_message_repository import (
-    ChatMessageRepository,
-)
-from bdl_gomel_performance.infrastructure.postgres.postgres_provider import (
-    PostgresProvider,
-)
+from bdl_gomel_performance.application.services import ChatIngestionService
+from bdl_gomel_performance.domain import ChatMessage, ChatMessageRepository
+from bdl_gomel_performance.infrastructure.postgres import PostgresProvider
 from bdl_gomel_performance.infrastructure.twitch import TwitchClient, TwitchSettings
 from bdl_gomel_performance.logging import LoggingProvider, configure_logging
 
