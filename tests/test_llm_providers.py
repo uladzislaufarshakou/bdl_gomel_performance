@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -12,6 +13,7 @@ from bdl_gomel_performance.infrastructure.llm import (
     LLMSettings,
     OpenAICompatibleProvider,
     OpenAINemotronProvider,
+    chat_completion_client,
 )
 
 pytestmark = pytest.mark.usefixtures("isolate_llm_settings")
@@ -169,6 +171,49 @@ async def test_nemotron_batch_demands_a_separate_valid_result_per_message() -> N
                 "third unverified",
             )
         ) == ("hello", "you *****", None, None, None)
+
+
+@pytest.mark.parametrize(("retry_after", "expected_wait"), [("12", 12), (None, 5)])
+async def test_batch_requests_wait_after_rate_limit(
+    monkeypatch: pytest.MonkeyPatch, retry_after: str | None, expected_wait: float
+) -> None:
+    """Wait for a provider cooldown and pace subsequent NVIDIA batches."""
+    now = 100.0
+    waits: list[float] = []
+
+    async def advance(seconds: float) -> None:
+        nonlocal now
+        waits.append(seconds)
+        now += seconds
+
+    monkeypatch.setattr(chat_completion_client, "sleep", advance)
+    monkeypatch.setattr(
+        chat_completion_client,
+        "get_running_loop",
+        lambda: SimpleNamespace(time=lambda: now),
+    )
+    settings = LLMSettings(
+        openai_compatible_base_url="https://integrate.api.nvidia.com/v1",
+        openai_compatible_model="nvidia/nemotron-3.5-lightning-30b-a3b",
+    )
+    headers = {"Retry-After": retry_after} if retry_after is not None else {}
+    responses = iter(
+        [
+            httpx.Response(429, headers=headers),
+            _completion('{"0":[]}'),
+            _completion('{"0":[]}'),
+        ]
+    )
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: next(responses))
+    ) as client:
+        provider = OpenAICompatibleProvider(client, settings)
+        with pytest.raises(LLMProviderError, match="HTTP 429"):
+            await provider.mask_bad_words_batch(("hello",))
+        assert await provider.mask_bad_words_batch(("hello",)) == ("hello",)
+        assert await provider.mask_bad_words_batch(("hello",)) == ("hello",)
+    assert waits == [expected_wait, 2.0]
 
 
 @pytest.mark.parametrize(

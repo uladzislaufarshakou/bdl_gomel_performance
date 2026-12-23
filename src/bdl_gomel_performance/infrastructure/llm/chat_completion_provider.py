@@ -113,8 +113,8 @@ class ChatCompletionProvider(ILLMProvider):
             },
             ensure_ascii=False,
         )
-        content = await self._completion.complete(
-            _CHAT_INSTRUCTIONS + instructions, chat, json_object=True
+        content = await self._completion.complete_moderation_batch(
+            _CHAT_INSTRUCTIONS + instructions, chat
         )
         results = self._parse(content, _BATCH_REDACTIONS)
         redactions: list[str | None] = []

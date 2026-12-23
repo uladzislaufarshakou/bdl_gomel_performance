@@ -24,7 +24,7 @@ async def _stream(
     batch_size: int,
 ) -> None:
     """Keep reading Twitch while moderating a batch at a time."""
-    backlog = asyncio.Queue[ChatMessage](maxsize=32)
+    backlog = asyncio.Queue[ChatMessage](maxsize=64)
     reported_overflow = False
 
     async def enqueue(message: ChatMessage) -> None:
@@ -44,7 +44,7 @@ async def _stream(
             except asyncio.QueueShutDown:
                 return
             try:
-                async with asyncio.timeout(0.25):
+                async with asyncio.timeout(1.5):
                     while len(batch) < batch_size:
                         batch.append(await backlog.get())
             except TimeoutError, asyncio.QueueShutDown:
@@ -83,7 +83,7 @@ async def _preview_twitch(channel: str, language: str, *, regex_only: bool) -> N
             masker,
             language,
             logger,
-            batch_size=1 if regex_only else 8,
+            batch_size=1 if regex_only else 16,
         )
     finally:
         await container.close()

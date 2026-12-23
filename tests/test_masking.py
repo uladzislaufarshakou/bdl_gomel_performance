@@ -17,6 +17,7 @@ from bdl_gomel_performance.infrastructure.masking import (
     [
         ("wow, Boobs!", "wow, *****!", "en"),
         ("вот блядь!", "вот *****!", "ru"),
+        ("ты бы проебал", "ты бы *******", "ru"),
         ("no kurwą", "no *****", "pl"),
         ("це гівно!", "це *****!", "ukr"),
         ("блядь kurwa гівно b00bs", "***** ***** ***** *****", "en"),
