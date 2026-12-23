@@ -25,8 +25,8 @@ Deliverables (1 class per file, Google docstrings, full type hints):
 - `domain/value_objects/toxicity_level.py` — `ToxicityLevel` value object.
 - `domain/value_objects/topic.py` — `Topic` value object.
 - `domain/repositories/chat_message_repository.py` — `ChatMessageRepository` abstract interface.
-- `domain/services/llm_provider.py` — `LLMProvider` abstract interface (`analyze_toxicity`, `extract_topics`, `mask_bad_words`).
-- `domain/services/bad_word_masker.py` — `BadWordMasker` abstract interface.
+- `domain/services/llm_provider.py` — `ILLMProvider` abstract interface (`analyze_toxicity`, `extract_topics`, `mask_bad_words`).
+- `domain/services/bad_word_masker.py` — `IBadWordMasker` abstract interface.
 
 Definition of done: domain package imports without infrastructure; `pytest` collection passes (0 tests yet).
 
@@ -70,6 +70,12 @@ Deliverables:
 - `infrastructure/masking/ai_masker.py` — `AIMasker` fallback via LLM.
 - `infrastructure/masking/bad_word_masker.py` — `BadWordMaskerImpl` combining regex + AI fallback.
 - `application/services/analysis_service.py` — `AnalysisService` coordinating toxicity + topic extraction.
+
+Set `LLM_PROVIDER=openai_compatible` and configure `OPENAI_COMPATIBLE_BASE_URL` and `OPENAI_COMPATIBLE_MODEL` for a self-hosted model. Set `LLM_PROVIDER=openai_nemotron` and supply both API keys for hosted analysis. OpenAI scores toxicity and masks offensive words. Nemotron extracts topics. The model IDs and timeout are configurable in `.env.example`.
+
+`AnalysisProvider` wires the selected adapter into Dishka. `AnalysisService.analyze` returns the enriched message and an analysis result for the caller to persist. The regex pass checks all four languages on each chat line. The AI pass receives the locally redacted text and hides the message if it cannot return a valid redaction.
+
+Run `uv run scripts/preview_chat_analysis.py --channel streamer_login` for [live masked Twitch chat](TWITCH_SETUP.md). Run without a channel to analyze a sample, or pass a quoted chat message to try your own text. Add `--regex-only` to check local masking without an endpoint or API key.
 
 Definition of done: unit tests with mocked LLM clients; masking unit tests covering EN/RU/PL/UKR and ASCII-paste evasion attempts.
 

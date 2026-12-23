@@ -7,6 +7,6 @@ implement them.
 """
 
 from .ports import IClient
-from .services import ChatIngestionService
+from .services import AnalysisService, ChatIngestionService
 
-__all__: list = ["ChatIngestionService", "IClient"]
+__all__: list = ["AnalysisService", "ChatIngestionService", "IClient"]
