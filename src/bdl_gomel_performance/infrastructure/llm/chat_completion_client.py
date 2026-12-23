@@ -29,6 +29,12 @@ class ChatCompletionClient:
         self._client = client
         self._url = url.copy_with(path=f"{url.path.rstrip('/')}/chat/completions")
         self._model = model
+        self._options: dict[str, object] = {}
+        if (
+            url.host == "integrate.api.nvidia.com"
+            and model == "nvidia/nemotron-3.5-lightning-30b-a3b"
+        ):
+            self._options["chat_template_kwargs"] = {"enable_thinking": False}
         self._headers = (
             {"Authorization": f"Bearer {api_key.get_secret_value()}"} if api_key else {}
         )
@@ -46,6 +52,7 @@ class ChatCompletionClient:
                         {"role": "user", "content": chat},
                     ],
                     "stream": False,
+                    **self._options,
                 },
             )
             response.raise_for_status()

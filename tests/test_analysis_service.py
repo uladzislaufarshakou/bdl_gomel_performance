@@ -41,7 +41,7 @@ async def test_analysis_service(monkeypatch: pytest.MonkeyPatch) -> None:
                 "language_hint": "ukr",
                 "text": "***** and games",
             }
-            content = '"***** and games"'
+            content = "[]"
         return httpx.Response(
             200,
             json={

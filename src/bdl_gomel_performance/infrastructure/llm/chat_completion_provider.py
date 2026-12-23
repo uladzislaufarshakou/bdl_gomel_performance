@@ -1,6 +1,7 @@
 """Implement domain operations using the Chat Completions protocol."""
 
 import json
+import re
 from typing import Annotated, TypedDict
 
 from pydantic import Field, StringConstraints, TypeAdapter, ValidationError
@@ -15,6 +16,12 @@ _CHAT_INSTRUCTIONS = (
 _Score = Annotated[float, Field(ge=0, le=1)]
 
 
+class _ToxicityData(TypedDict):
+    """JSON representation of a toxicity score."""
+
+    score: _Score
+
+
 class _TopicData(TypedDict):
     """JSON representation of a conversation topic."""
 
@@ -22,9 +29,9 @@ class _TopicData(TypedDict):
     relevance: _Score
 
 
-_SCORE = TypeAdapter(_Score)
+_SCORE = TypeAdapter(_Score | _ToxicityData)
 _TOPICS = TypeAdapter(list[_TopicData])
-_MASKED_TEXT = TypeAdapter(str)
+_OFFENSIVE_SPANS = TypeAdapter(list[Annotated[str, StringConstraints(min_length=1)]])
 
 
 class ChatCompletionProvider(ILLMProvider):
@@ -43,12 +50,14 @@ class ChatCompletionProvider(ILLMProvider):
         """Return the model's toxicity score on the unit interval."""
         instructions = (
             "Score the toxicity of the chat message from 0 (safe) to 1 (highly toxic). "
-            "Consider harassment, threats, and hate speech. Return only a JSON number."
+            "Consider harassment, threats, and hate speech. Return only a JSON object "
+            'with one field, "score", containing the number.'
         )
         content = await self._completion.complete(
             _CHAT_INSTRUCTIONS + instructions, text
         )
-        return self._parse(content, _SCORE)
+        result = self._parse(content, _SCORE)
+        return result["score"] if isinstance(result, dict) else result
 
     async def extract_topics(self, text: str) -> tuple[Topic, ...]:
         """Return normalized topic labels in descending relevance order."""
@@ -70,18 +79,28 @@ class ChatCompletionProvider(ILLMProvider):
         )
 
     async def mask_bad_words(self, text: str, language: str = "en") -> str:
-        """Return a JSON-decoded redaction of the original chat text."""
+        """Find offensive spans with the model and mask them in the source text."""
         instructions = (
-            "Mask offensive words and slurs in all languages, including disguised "
-            "spellings. Replace each character of every offensive span with one ASCII "
-            "asterisk. Preserve case, spacing, existing asterisks, and all other "
-            "characters. Return only the resulting JSON string."
+            "Identify offensive words and phrases still visible in the text, including "
+            "disguised spellings and slurs in any language. Return only a JSON array "
+            "containing offensive substrings copied exactly from the text. If no visible "
+            "offensive spans remain, return []."
         )
         chat = json.dumps({"language_hint": language, "text": text}, ensure_ascii=False)
         content = await self._completion.complete(
             _CHAT_INSTRUCTIONS + instructions, chat
         )
-        return self._parse(content, _MASKED_TEXT)
+        spans = self._parse(content, _OFFENSIVE_SPANS)
+        masked = list(text)
+        for span in set(spans):
+            if not span.strip() or span not in text:
+                raise LLMProviderError(
+                    "Chat completion returned an invalid redaction span"
+                )
+            for match in re.finditer(rf"(?={re.escape(span)})", text):
+                start = match.start()
+                masked[start : start + len(span)] = "*" * len(span)
+        return "".join(masked)
 
     @staticmethod
     def _parse[T](content: str, adapter: TypeAdapter[T]) -> T:

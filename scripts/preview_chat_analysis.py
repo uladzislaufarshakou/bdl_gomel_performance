@@ -1,14 +1,78 @@
-"""Preview Phase 4 chat masking, toxicity scoring, and topic extraction."""
+"""Preview live masked Twitch chat or analyze a single sample message."""
 
 import argparse
 import asyncio
+import logging
 
 from dishka import make_async_container
+from structlog.typing import FilteringBoundLogger
 
 from bdl_gomel_performance.analysis_provider import AnalysisProvider
 from bdl_gomel_performance.application import AnalysisService
-from bdl_gomel_performance.domain import ChatMessage, LLMProviderError
+from bdl_gomel_performance.domain import ChatMessage, IBadWordMasker, LLMProviderError
 from bdl_gomel_performance.infrastructure.masking import RegexMasker
+from bdl_gomel_performance.infrastructure.twitch import TwitchClient, TwitchSettings
+from bdl_gomel_performance.logging import LoggingProvider, configure_logging
+
+
+async def _stream(
+    client: TwitchClient,
+    masker: IBadWordMasker,
+    language: str,
+    logger: FilteringBoundLogger,
+) -> None:
+    """Keep reading Twitch while a bounded set of workers masks chat."""
+    backlog = asyncio.Queue[ChatMessage](maxsize=32)
+    reported_overflow = False
+
+    async def enqueue(message: ChatMessage) -> None:
+        nonlocal reported_overflow
+        if backlog.full():
+            backlog.get_nowait()
+            backlog.task_done()
+            if not reported_overflow:
+                logger.warning("preview_skipping_queued_chat", channel=client.channel)
+                reported_overflow = True
+        backlog.put_nowait(message)
+
+    async def display() -> None:
+        while True:
+            try:
+                message = await backlog.get()
+            except asyncio.QueueShutDown:
+                return
+            try:
+                masked = await masker.mask(message.content, language)
+                print(
+                    f"[{message.sent_at:%H:%M:%S}] #{message.streamer} "
+                    f"{message.author}: {masked!r}",
+                    flush=True,
+                )
+            finally:
+                backlog.task_done()
+
+    async with asyncio.TaskGroup() as tasks:
+        for _ in range(4):
+            tasks.create_task(display())
+        await client.run_forever(enqueue)
+        backlog.shutdown()
+
+
+async def _preview_twitch(channel: str, language: str, *, regex_only: bool) -> None:
+    """Open a guest Twitch session and use the selected masking pipeline."""
+    settings = TwitchSettings(channel=channel)
+    configure_logging()
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    providers = [LoggingProvider()]
+    if not regex_only:
+        providers.append(AnalysisProvider())
+    container = make_async_container(*providers)
+    try:
+        logger = await container.get(FilteringBoundLogger)
+        masker = RegexMasker() if regex_only else await container.get(IBadWordMasker)
+        await _stream(TwitchClient(settings, logger=logger), masker, language, logger)
+    finally:
+        await container.close()
 
 
 async def _preview(text: str, language: str, *, regex_only: bool) -> None:
@@ -33,14 +97,14 @@ async def _preview(text: str, language: str, *, regex_only: bool) -> None:
 
 
 def main() -> None:
-    """Analyze the supplied chat text or a sample message."""
+    """Follow a public Twitch channel or analyze a single message."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "text",
         nargs="?",
-        default="This game is fun, you asshole.",
         help="chat message to analyze",
     )
+    parser.add_argument("--channel", metavar="LOGIN", help="stream masked Twitch chat")
     parser.add_argument(
         "--language",
         default="en",
@@ -48,11 +112,23 @@ def main() -> None:
         help="language hint",
     )
     parser.add_argument(
-        "--regex-only", action="store_true", help="test local masking without a model"
+        "--regex-only", action="store_true", help="use local masking without a model"
     )
     args = parser.parse_args()
+    if args.channel and args.text is not None:
+        parser.error("Choose either --channel or a single chat message.")
     try:
-        asyncio.run(_preview(args.text, args.language, regex_only=args.regex_only))
+        if args.channel:
+            asyncio.run(
+                _preview_twitch(args.channel, args.language, regex_only=args.regex_only)
+            )
+        else:
+            text = (
+                args.text if args.text is not None else "This game is fun, you asshole."
+            )
+            asyncio.run(_preview(text, args.language, regex_only=args.regex_only))
+    except* KeyboardInterrupt:
+        pass
     except* (LLMProviderError, ValueError) as errors:
         messages = dict.fromkeys(str(error) for error in errors.exceptions)
         parser.exit(1, "\n".join(messages) + "\n")

@@ -41,9 +41,9 @@ async def test_openai_nemotron_routes_models_and_credentials(
     requests: list[tuple[str, str, str | None]] = []
     responses = iter(
         [
-            "0.35",
+            '{"score": 0.35}',
             '```json\n[{"name":"music","relevance":0.1},{"name":"games","relevance":0.8}]\n```',
-            '"**** chat"',
+            '["test"]',
         ]
     )
 
@@ -97,14 +97,16 @@ async def test_openai_compatible_uses_one_endpoint(token: str | None) -> None:
         openai_compatible_model="local-model",
         openai_compatible_api_key=token,
     )
-    responses = iter(["0", "[]", '"hello"'])
+    responses = iter(["0", "[]", "[]"])
 
     def handle(request: httpx.Request) -> httpx.Response:
         assert str(request.url) == "http://model.test/custom/v1/chat/completions"
         assert request.headers.get("authorization") == (
             f"Bearer {token}" if token else None
         )
-        assert json.loads(request.content)["model"] == "local-model"
+        body = json.loads(request.content)
+        assert body["model"] == "local-model"
+        assert "chat_template_kwargs" not in body
         return _completion(next(responses))
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
@@ -112,6 +114,35 @@ async def test_openai_compatible_uses_one_endpoint(token: str | None) -> None:
         assert await provider.analyze_toxicity("hello") == 0
         assert await provider.extract_topics("hello") == ()
         assert await provider.mask_bad_words("hello") == "hello"
+
+
+async def test_nemotron_masks_exact_spans_without_rewriting() -> None:
+    """Apply the model's overlapping and repeated spans to each source occurrence."""
+    settings = LLMSettings(
+        openai_compatible_base_url="https://integrate.api.nvidia.com/v1",
+        openai_compatible_model="nvidia/nemotron-3.5-lightning-30b-a3b",
+    )
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        assert body["chat_template_kwargs"] == {"enable_thinking": False}
+        return _completion('["idiot", "complete idiot"]')
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        provider = OpenAICompatibleProvider(client, settings)
+        assert await provider.mask_bad_words("a complete idiot, idiot!") == (
+            "a **************, *****!"
+        )
+
+
+async def test_masking_rejects_spans_missing_from_the_message() -> None:
+    """Reject model output that references text outside the original message."""
+    settings = LLMSettings(openai_compatible_model="local-model")
+    transport = httpx.MockTransport(lambda _: _completion('["invented"]'))
+    async with httpx.AsyncClient(transport=transport) as client:
+        provider = OpenAICompatibleProvider(client, settings)
+        with pytest.raises(LLMProviderError, match="invalid redaction span"):
+            await provider.mask_bad_words("hello")
 
 
 @pytest.mark.parametrize(
@@ -124,6 +155,7 @@ async def test_openai_compatible_uses_one_endpoint(token: str | None) -> None:
         _completion('"0.3"'),
         _completion("true"),
         _completion("1.1"),
+        _completion('{"score": 1.1}'),
         _completion("NaN"),
     ],
 )

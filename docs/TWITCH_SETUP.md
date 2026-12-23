@@ -1,5 +1,17 @@
 # Twitch chat preview
 
+## Live masked chat
+
+Configure your LLM connection in `.env`, then run this from the project root:
+
+```sh
+uv run scripts/preview_chat_analysis.py --channel streamer_login
+```
+
+New messages appear after masking. Run with `--regex-only` for local masking without a model. The AI mode displays messages as moderation completes and skips older queued messages if a burst exceeds its moderation capacity. Press Ctrl+C to stop.
+
+## Raw ingestion preview
+
 Run this from the project root using the login from a public Twitch channel URL.
 
 ```sh
