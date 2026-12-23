@@ -29,18 +29,23 @@ class ChatCompletionClient:
         self._client = client
         self._url = url.copy_with(path=f"{url.path.rstrip('/')}/chat/completions")
         self._model = model
-        self._options: dict[str, object] = {}
-        if (
+        self._is_nemotron_lightning = (
             url.host == "integrate.api.nvidia.com"
             and model == "nvidia/nemotron-3.5-lightning-30b-a3b"
-        ):
-            self._options["chat_template_kwargs"] = {"enable_thinking": False}
+        )
         self._headers = (
             {"Authorization": f"Bearer {api_key.get_secret_value()}"} if api_key else {}
         )
 
-    async def complete(self, instructions: str, chat: str) -> str:
+    async def complete(
+        self, instructions: str, chat: str, *, json_object: bool = False
+    ) -> str:
         """Return the model's completed text for the given instructions and chat."""
+        options: dict[str, object] = {}
+        if self._is_nemotron_lightning:
+            options["chat_template_kwargs"] = {"enable_thinking": False}
+            if json_object:
+                options["response_format"] = {"type": "json_object"}
         try:
             response = await self._client.post(
                 self._url,
@@ -52,7 +57,7 @@ class ChatCompletionClient:
                         {"role": "user", "content": chat},
                     ],
                     "stream": False,
-                    **self._options,
+                    **options,
                 },
             )
             response.raise_for_status()

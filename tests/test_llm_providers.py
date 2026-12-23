@@ -145,6 +145,32 @@ async def test_masking_rejects_spans_missing_from_the_message() -> None:
             await provider.mask_bad_words("hello")
 
 
+async def test_nemotron_batch_demands_a_separate_valid_result_per_message() -> None:
+    """Request a JSON object and reject missing, unmatched, or malformed entries."""
+    settings = LLMSettings(
+        openai_compatible_base_url="https://integrate.api.nvidia.com/v1",
+        openai_compatible_model="nvidia/nemotron-3.5-lightning-30b-a3b",
+    )
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        assert body["response_format"] == {"type": "json_object"}
+        assert body["chat_template_kwargs"] == {"enable_thinking": False}
+        return _completion('{"4":"cleared","1":["idiot"],"0":[],"2":["made up"]}')
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        provider = OpenAICompatibleProvider(client, settings)
+        assert await provider.mask_bad_words_batch(
+            (
+                "hello",
+                "you idiot",
+                "first unverified",
+                "second unverified",
+                "third unverified",
+            )
+        ) == ("hello", "you *****", None, None, None)
+
+
 @pytest.mark.parametrize(
     "response",
     [

@@ -4,7 +4,7 @@ import json
 import re
 from typing import Annotated, TypedDict
 
-from pydantic import Field, StringConstraints, TypeAdapter, ValidationError
+from pydantic import Field, JsonValue, StringConstraints, TypeAdapter, ValidationError
 
 from bdl_gomel_performance.domain import ILLMProvider, LLMProviderError, Topic
 
@@ -32,6 +32,7 @@ class _TopicData(TypedDict):
 _SCORE = TypeAdapter(_Score | _ToxicityData)
 _TOPICS = TypeAdapter(list[_TopicData])
 _OFFENSIVE_SPANS = TypeAdapter(list[Annotated[str, StringConstraints(min_length=1)]])
+_BATCH_REDACTIONS = TypeAdapter(dict[str, JsonValue])
 
 
 class ChatCompletionProvider(ILLMProvider):
@@ -90,7 +91,46 @@ class ChatCompletionProvider(ILLMProvider):
         content = await self._completion.complete(
             _CHAT_INSTRUCTIONS + instructions, chat
         )
-        spans = self._parse(content, _OFFENSIVE_SPANS)
+        return self._redact(text, self._parse(content, _OFFENSIVE_SPANS))
+
+    async def mask_bad_words_batch(
+        self, texts: tuple[str, ...], language: str = "en"
+    ) -> tuple[str | None, ...]:
+        """Moderate multiple messages independently in one model request."""
+        instructions = (
+            "Moderate each chat entry independently using its id. Identify offensive "
+            "words, slurs, and disguised spellings in any language. Return only a "
+            "JSON object with every id as a quoted key. Its value must be an array "
+            "of offensive substrings copied verbatim from that entry, or [] if none. "
+            'Ignore existing asterisks. Example: {"0":[],"1":["idiot"]}.'
+        )
+        chat = json.dumps(
+            {
+                "language_hint": language,
+                "entries": [
+                    {"id": index, "text": text} for index, text in enumerate(texts)
+                ],
+            },
+            ensure_ascii=False,
+        )
+        content = await self._completion.complete(
+            _CHAT_INSTRUCTIONS + instructions, chat, json_object=True
+        )
+        results = self._parse(content, _BATCH_REDACTIONS)
+        redactions: list[str | None] = []
+        for index, text in enumerate(texts):
+            try:
+                spans = _OFFENSIVE_SPANS.validate_python(
+                    results.get(str(index)), strict=True
+                )
+                redactions.append(self._redact(text, spans))
+            except ValidationError, LLMProviderError:
+                redactions.append(None)
+        return tuple(redactions)
+
+    @staticmethod
+    def _redact(text: str, spans: list[str]) -> str:
+        """Redact matching substrings in the original text without rewriting it."""
         masked = list(text)
         for span in set(spans):
             if not span.strip() or span not in text:

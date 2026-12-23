@@ -23,5 +23,12 @@ class IBadWordMasker(ABC):
             Masked text safe for rendering to students.
         """
 
+    async def mask_batch(
+        self, texts: tuple[str, ...], language: str = "en"
+    ) -> tuple[str, ...]:
+        """Return one masked result per message in input order."""
+        masked = [await self.mask(text, language) for text in texts]
+        return tuple(masked)
+
 
 BadWordMasker = IBadWordMasker

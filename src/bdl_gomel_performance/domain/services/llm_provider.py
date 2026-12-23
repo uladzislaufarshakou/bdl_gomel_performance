@@ -3,6 +3,7 @@
 from abc import ABC, abstractmethod
 
 from ..value_objects import Topic
+from .llm_provider_error import LLMProviderError
 
 
 class ILLMProvider(ABC):
@@ -48,6 +49,18 @@ class ILLMProvider(ABC):
         Returns:
             Masked text safe for rendering to students.
         """
+
+    async def mask_bad_words_batch(
+        self, texts: tuple[str, ...], language: str = "en"
+    ) -> tuple[str | None, ...]:
+        """Return a redaction per input or None for a message that failed verification."""
+        results: list[str | None] = []
+        for text in texts:
+            try:
+                results.append(await self.mask_bad_words(text, language))
+            except LLMProviderError:
+                results.append(None)
+        return tuple(results)
 
 
 LLMProvider = ILLMProvider

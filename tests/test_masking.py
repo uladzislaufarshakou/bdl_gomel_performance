@@ -1,6 +1,6 @@
 """Verify multilingual masking and the AI fallback's redaction checks."""
 
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, call
 
 import pytest
 
@@ -50,6 +50,23 @@ async def test_masking_uses_ai_after_local_redaction() -> None:
     provider.mask_bad_words.assert_awaited_once_with("***** subtle chat", "ru")
     assert await masker.mask("boobs  ") == "*****  "
     assert provider.mask_bad_words.await_count == 1
+
+
+async def test_batch_recovers_only_unverified_messages_on_retry() -> None:
+    """Keep local redactions and retry the entries that failed AI verification."""
+    provider = Mock(spec=ILLMProvider)
+    provider.mask_bad_words_batch = AsyncMock(side_effect=[("hello", None), ("*****",)])
+    masker = BadWordMaskerImpl(RegexMasker(), AIMasker(provider))
+
+    assert await masker.mask_batch(("hello", "boobs", "idiot"), "en") == (
+        "hello",
+        "*****",
+        "*****",
+    )
+    assert provider.mask_bad_words_batch.await_args_list == [
+        call(("hello", "idiot"), "en"),
+        call(("idiot",), "en"),
+    ]
 
 
 @pytest.mark.parametrize(

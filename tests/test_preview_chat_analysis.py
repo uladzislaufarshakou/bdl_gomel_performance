@@ -3,6 +3,7 @@
 import asyncio
 import json
 from collections.abc import Awaitable, Callable
+from itertools import count
 
 import httpx
 import pytest
@@ -20,6 +21,7 @@ async def test_live_preview_masks_regex_and_ai_messages(
     """Keep reading the source and print each line only after moderation."""
     monkeypatch.setenv("OPENAI_COMPATIBLE_MODEL", "test-model")
     release_first = asyncio.Event()
+    request_numbers = count()
 
     async def receive(
         client: TwitchClient, on_message: Callable[[ChatMessage], Awaitable[None]]
@@ -32,20 +34,28 @@ async def test_live_preview_masks_regex_and_ai_messages(
         _transport: httpx.AsyncHTTPTransport, request: httpx.Request
     ) -> httpx.Response:
         body = json.loads(request.content)
-        assert "Identify offensive" in body["messages"][0]["content"]
-        text = json.loads(body["messages"][1]["content"])["text"]
-        if text == "***** and creep":
-            await release_first.wait()
-            content = '["creep"]'
-        elif text == "hello chat":
-            content = "[]"
-        else:
-            assert text == "unavailable"
+        assert (
+            "Moderate each chat entry independently" in body["messages"][0]["content"]
+        )
+        entries = json.loads(body["messages"][1]["content"])["entries"]
+        if next(request_numbers) == 1:
+            assert entries == [{"id": 0, "text": "unavailable"}]
             return httpx.Response(503)
+        await release_first.wait()
+        assert entries == [
+            {"id": 0, "text": "***** and creep"},
+            {"id": 1, "text": "hello chat"},
+            {"id": 2, "text": "unavailable"},
+        ]
         return httpx.Response(
             200,
             json={
-                "choices": [{"message": {"content": content}, "finish_reason": "stop"}]
+                "choices": [
+                    {
+                        "message": {"content": '{"1":[],"0":["creep"]}'},
+                        "finish_reason": "stop",
+                    }
+                ]
             },
         )
 
@@ -59,3 +69,8 @@ async def test_live_preview_masks_regex_and_ai_messages(
     assert "#demo viewer: 'hello chat'" in output
     assert "#demo viewer: '[message hidden]'" in output
     assert all(word not in output for word in ("boobs", "creep", "unavailable"))
+    assert [
+        line.split("viewer: ", 1)[1]
+        for line in output.splitlines()
+        if "#demo viewer" in line
+    ] == ["'***** and *****'", "'hello chat'", "'[message hidden]'"]

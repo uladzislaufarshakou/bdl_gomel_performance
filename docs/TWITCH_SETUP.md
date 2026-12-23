@@ -8,7 +8,7 @@ Configure your LLM connection in `.env`, then run this from the project root:
 uv run scripts/preview_chat_analysis.py --channel streamer_login
 ```
 
-New messages appear after masking. Run with `--regex-only` for local masking without a model. The AI mode displays messages as moderation completes and skips older queued messages if a burst exceeds its moderation capacity. Press Ctrl+C to stop.
+New messages appear in arrival order after masking. The AI preview checks up to eight messages per request and retries any it could not verify once. Messages that still fail verification show as `[message hidden]`. The preview skips older queued messages if a burst exceeds its moderation capacity. Run with `--regex-only` for local masking without a model. Press Ctrl+C to stop.
 
 ## Raw ingestion preview
 

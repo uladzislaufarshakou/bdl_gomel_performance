@@ -20,8 +20,10 @@ async def _stream(
     masker: IBadWordMasker,
     language: str,
     logger: FilteringBoundLogger,
+    *,
+    batch_size: int,
 ) -> None:
-    """Keep reading Twitch while a bounded set of workers masks chat."""
+    """Keep reading Twitch while moderating a batch at a time."""
     backlog = asyncio.Queue[ChatMessage](maxsize=32)
     reported_overflow = False
 
@@ -38,22 +40,28 @@ async def _stream(
     async def display() -> None:
         while True:
             try:
-                message = await backlog.get()
+                batch = [await backlog.get()]
             except asyncio.QueueShutDown:
                 return
             try:
-                masked = await masker.mask(message.content, language)
+                async with asyncio.timeout(0.25):
+                    while len(batch) < batch_size:
+                        batch.append(await backlog.get())
+            except TimeoutError, asyncio.QueueShutDown:
+                pass
+            masked_batch = await masker.mask_batch(
+                tuple(message.content for message in batch), language
+            )
+            for message, masked in zip(batch, masked_batch, strict=True):
                 print(
                     f"[{message.sent_at:%H:%M:%S}] #{message.streamer} "
                     f"{message.author}: {masked!r}",
                     flush=True,
                 )
-            finally:
                 backlog.task_done()
 
     async with asyncio.TaskGroup() as tasks:
-        for _ in range(4):
-            tasks.create_task(display())
+        tasks.create_task(display())
         await client.run_forever(enqueue)
         backlog.shutdown()
 
@@ -70,7 +78,13 @@ async def _preview_twitch(channel: str, language: str, *, regex_only: bool) -> N
     try:
         logger = await container.get(FilteringBoundLogger)
         masker = RegexMasker() if regex_only else await container.get(IBadWordMasker)
-        await _stream(TwitchClient(settings, logger=logger), masker, language, logger)
+        await _stream(
+            TwitchClient(settings, logger=logger),
+            masker,
+            language,
+            logger,
+            batch_size=1 if regex_only else 8,
+        )
     finally:
         await container.close()
 
