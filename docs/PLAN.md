@@ -75,6 +75,8 @@ Set `LLM_PROVIDER=openai_compatible` and configure `OPENAI_COMPATIBLE_BASE_URL` 
 
 `AnalysisProvider` wires the selected adapter into Dishka. `AnalysisService.analyze` returns the enriched message and an analysis result for the caller to persist. The regex pass checks all four languages on each chat line. The AI pass receives the locally redacted text and hides the message if it cannot return a valid redaction.
 
+Run `uv run scripts/preview_chat_analysis.py` from the repo root to analyze a sample message with your configured model. Pass a quoted chat message to try your own text. Add `--regex-only` to check local masking without an endpoint or API key.
+
 Definition of done: unit tests with mocked LLM clients; masking unit tests covering EN/RU/PL/UKR and ASCII-paste evasion attempts.
 
 ## Phase 5 — Application layer: FastAPI + Streamlit
