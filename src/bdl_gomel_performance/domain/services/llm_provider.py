@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 from ..value_objects import Topic
 
 
-class LLMProvider(ABC):
+class ILLMProvider(ABC):
     """Abstract interface for pluggable LLM providers.
 
     Implementations wrap the OpenAI API, the Nvidia Nemotron API, or any
@@ -48,3 +48,6 @@ class LLMProvider(ABC):
         Returns:
             Masked text safe for rendering to students.
         """
+
+
+LLMProvider = ILLMProvider
