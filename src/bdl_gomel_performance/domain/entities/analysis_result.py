@@ -4,8 +4,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from bdl_gomel_performance.domain.value_objects.topic import Topic
-from bdl_gomel_performance.domain.value_objects.toxicity_level import ToxicityLevel
+from ..value_objects import Topic, ToxicityLevel
 
 
 @dataclass(slots=True)

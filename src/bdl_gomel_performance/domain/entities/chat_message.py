@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from bdl_gomel_performance.domain.value_objects.topic import Topic
+from ..value_objects import Topic
 
 
 @dataclass(slots=True)

@@ -5,15 +5,10 @@ objects, and abstract repository/service interfaces following the
 Clean Architecture dependency rule.
 """
 
-from bdl_gomel_performance.domain.entities.analysis_result import AnalysisResult
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.domain.repositories.chat_message_repository import (
-    ChatMessageRepository,
-)
-from bdl_gomel_performance.domain.services.bad_word_masker import BadWordMasker
-from bdl_gomel_performance.domain.services.llm_provider import LLMProvider
-from bdl_gomel_performance.domain.value_objects.topic import Topic
-from bdl_gomel_performance.domain.value_objects.toxicity_level import ToxicityLevel
+from .entities import AnalysisResult, ChatMessage
+from .repositories import ChatMessageRepository
+from .services import BadWordMasker, LLMProvider
+from .value_objects import Topic, ToxicityLevel
 
 __all__: list = [
     "AnalysisResult",

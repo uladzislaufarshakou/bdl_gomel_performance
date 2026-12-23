@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from bdl_gomel_performance.infrastructure.twitch.twitch_settings import TwitchSettings
+from bdl_gomel_performance.infrastructure.twitch import TwitchSettings
 
 
 def test_settings_from_env(monkeypatch: pytest.MonkeyPatch) -> None:

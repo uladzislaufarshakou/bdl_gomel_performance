@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from typing import ClassVar
 from uuid import UUID
 
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
+from bdl_gomel_performance.domain import ChatMessage
 
 
 class TwitchMessageMapper:

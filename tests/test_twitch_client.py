@@ -11,14 +11,8 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
-from bdl_gomel_performance.application.ports import IClient
-from bdl_gomel_performance.application.services.chat_ingestion_service import (
-    ChatIngestionService,
-)
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.domain.repositories.chat_message_repository import (
-    ChatMessageRepository,
-)
+from bdl_gomel_performance.application import ChatIngestionService, IClient
+from bdl_gomel_performance.domain import ChatMessage, ChatMessageRepository
 from bdl_gomel_performance.infrastructure.twitch import TwitchClient, TwitchSettings
 
 
@@ -115,10 +109,14 @@ async def test_guest_ingestion(twitch: TwitchIrcServer, logger: Mock) -> None:
     repository = MagicMock(spec=ChatMessageRepository)
     published: asyncio.Queue[ChatMessage] = asyncio.Queue()
 
+    async def save(message: ChatMessage) -> ChatMessage:
+        return message
+
     async def publish(channel: str, message: ChatMessage) -> None:
         assert channel == "chat:streamer"
         published.put_nowait(message)
 
+    repository.add.side_effect = save
     service = ChatIngestionService(client, repository, publish=publish, logger=logger)
     run = asyncio.create_task(service.start())
     try:

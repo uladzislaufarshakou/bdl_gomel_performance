@@ -5,9 +5,7 @@ from uuid import UUID
 
 import pytest
 
-from bdl_gomel_performance.infrastructure.twitch.twitch_message_mapper import (
-    TwitchMessageMapper,
-)
+from bdl_gomel_performance.infrastructure.twitch import TwitchMessageMapper
 
 
 def test_maps_tagged_chat() -> None:

@@ -49,13 +49,14 @@ The terminal preview received live messages from `#summit1g`. Loopback tests cov
 ## Phase 3 — Storage layer
 **Goal:** Persist messages and analysis results in Postgres.
 
-Start after PR #6 lands on `master`. Implement the Postgres repository behind the interface exercised by the Phase 2 preview.
+The Postgres adapter implements the repository interface used by Phase 2. Run the Twitch preview with `--postgres` to persist messages.
 
 Deliverables:
-- `infrastructure/postgres/database.py` — async engine/session factory (`asyncpg` via SQLAlchemy asyncio or asyncpg directly).
-- `infrastructure/postgres/models.py` — SQLAlchemy/asyncpg table definitions (`chat_messages`, `analysis_results`).
+- `infrastructure/postgres/database.py` — async SQLAlchemy engine backed by `asyncpg`.
+- `infrastructure/postgres/models.py` — SQLAlchemy Core mappings for `chat_messages` and `analysis_results`.
 - `infrastructure/postgres/repository.py` — `PostgresChatMessageRepository` implementing `ChatMessageRepository`.
-- Alembic (or raw SQL) migration strategy documented.
+- `infrastructure/postgres/analysis_result_repository.py` — stores individual runs linked to their original messages.
+- `alembic.ini` and `migrations/` — Alembic configuration and initial schema revision. See the [Postgres setup and migration guide](POSTGRES_SETUP.md).
 
 Definition of done: repository round-trip test (insert + query) passes against a test Postgres container.
 

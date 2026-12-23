@@ -1,19 +1,14 @@
 """Tests for :mod:`bdl_gomel_performance.application.services.chat_ingestion_service`."""
 
 from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
 
-from bdl_gomel_performance.application.ports import IClient
-from bdl_gomel_performance.application.services.chat_ingestion_service import (
-    ChatIngestionService,
-)
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.domain.repositories.chat_message_repository import (
-    ChatMessageRepository,
-)
+from bdl_gomel_performance.application import ChatIngestionService, IClient
+from bdl_gomel_performance.domain import ChatMessage, ChatMessageRepository
 
 
 @pytest.fixture
@@ -32,8 +27,10 @@ def client() -> MagicMock:
 
 
 @pytest.fixture
-def repository() -> MagicMock:
-    return MagicMock(spec=ChatMessageRepository)
+def repository(message: ChatMessage) -> MagicMock:
+    repository = MagicMock(spec=ChatMessageRepository)
+    repository.add.return_value = message
+    return repository
 
 
 @pytest.fixture
@@ -61,6 +58,23 @@ async def test_ingestion_persists_and_publishes_client_messages(
     await service.start()
 
     repository.add.assert_awaited_once_with(message)
+    publish.assert_awaited_once_with("chat:streamer1", message)
+
+
+async def test_ingestion_publishes_the_stored_version_on_replay(
+    client: MagicMock,
+    repository: MagicMock,
+    publish: AsyncMock,
+    message: ChatMessage,
+    logger: Mock,
+) -> None:
+    """Publish the existing row when the repository receives the same ID again."""
+    replay = replace(message, content="replayed payload")
+    service = ChatIngestionService(client, repository, publish=publish, logger=logger)
+
+    await service._handle_message(replay)
+
+    repository.add.assert_awaited_once_with(replay)
     publish.assert_awaited_once_with("chat:streamer1", message)
 
 

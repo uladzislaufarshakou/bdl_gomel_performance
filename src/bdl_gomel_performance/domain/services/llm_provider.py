@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 
-from bdl_gomel_performance.domain.value_objects.topic import Topic
+from ..value_objects import Topic
 
 
 class LLMProvider(ABC):

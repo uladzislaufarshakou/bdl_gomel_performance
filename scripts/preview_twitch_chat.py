@@ -7,16 +7,12 @@ from datetime import datetime
 from uuid import UUID
 
 from dishka import Provider, Scope, make_async_container, provide
+from sqlalchemy.exc import SQLAlchemyError
 from structlog.typing import FilteringBoundLogger
 
-from bdl_gomel_performance.application.ports import IClient
-from bdl_gomel_performance.application.services.chat_ingestion_service import (
-    ChatIngestionService,
-)
-from bdl_gomel_performance.domain.entities.chat_message import ChatMessage
-from bdl_gomel_performance.domain.repositories.chat_message_repository import (
-    ChatMessageRepository,
-)
+from bdl_gomel_performance.application import ChatIngestionService, IClient
+from bdl_gomel_performance.domain import ChatMessage, ChatMessageRepository
+from bdl_gomel_performance.infrastructure.postgres import PostgresProvider
 from bdl_gomel_performance.infrastructure.twitch import TwitchClient, TwitchSettings
 from bdl_gomel_performance.logging import LoggingProvider, configure_logging
 
@@ -71,8 +67,6 @@ class PreviewProvider(Provider):
 
     scope = Scope.APP
 
-    repository = provide(PreviewRepository, provides=ChatMessageRepository)
-
     @provide
     def client(self, settings: TwitchSettings, logger: FilteringBoundLogger) -> IClient:
         """Create the guest Twitch client for the selected channel."""
@@ -91,11 +85,15 @@ class PreviewProvider(Provider):
         )
 
 
-async def _preview(settings: TwitchSettings) -> None:
+async def _preview(settings: TwitchSettings, *, persist: bool = False) -> None:
     """Resolve and run the preview within its application container."""
-    container = make_async_container(
-        LoggingProvider(), PreviewProvider(), context={TwitchSettings: settings}
-    )
+    preview_provider = PreviewProvider()
+    providers = [LoggingProvider(), preview_provider]
+    if persist:
+        providers.append(PostgresProvider())
+    else:
+        preview_provider.provide(PreviewRepository, provides=ChatMessageRepository)
+    container = make_async_container(*providers, context={TwitchSettings: settings})
     try:
         service = await container.get(ChatIngestionService)
         await service.start()
@@ -107,13 +105,18 @@ def main() -> None:
     """Run the preview for a channel login supplied at the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("channel", help="Twitch channel login")
-    channel = parser.parse_args().channel
+    parser.add_argument(
+        "--postgres", action="store_true", help="persist chat in Postgres"
+    )
+    args = parser.parse_args()
     configure_logging()
     try:
-        asyncio.run(_preview(TwitchSettings(channel=channel)))
+        asyncio.run(
+            _preview(TwitchSettings(channel=args.channel), persist=args.postgres)
+        )
     except KeyboardInterrupt:
         pass
-    except (ValueError, RuntimeError) as exc:
+    except (ValueError, RuntimeError, OSError, SQLAlchemyError) as exc:
         parser.exit(status=1, message=f"{exc}\n")
 
 
